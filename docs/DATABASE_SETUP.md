@@ -23,7 +23,7 @@ The existence of these connection methods does not prove that the schemas have b
 - `ae_lucky`: `LuckyRoundNew.java` reads and writes `listwin`.
 - `ae_option`: login/character creation and server initialization use `options`.
 - `ae_effect`: login and character state use `effchar`.
-- `ae_rank`: `SuperRank.java` reads, deletes, and inserts rows in `superrank`.
+- `ae_rank`: `SuperRank.java` reads, deletes, and inserts rows in `superrank`. The insert statement references `playerId`, `cName`, `charID`, `rank`, `cgender`, `cPower`, `headID`, `bodyID`, `legID`, `bag`, `headICON`, `cHPfull`, `cMPfull`, `cDamfull`, `cDeffull`, `cCriticalfull`, `cDefPercentfull`, `cMissPercentfull`, `suckHPGoc`, `suckKIGoc`, `skills`, and `ngoc`.
 
 `ae_game2` is declared by `createData8()`, but no call site has been confirmed in the source files reviewed so far. Do not infer its tables from the schema name. This table list is a partial source-derived inventory, not a complete schema definition. A full table/column inventory still requires reviewing every SQL statement and the original schema definitions.
 
