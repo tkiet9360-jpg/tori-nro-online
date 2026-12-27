@@ -50,8 +50,8 @@
       <h2>Lưới tile ID (dữ liệu thô)</h2>
       <p class="muted">Mỗi ô hiển thị mã tile máy chủ gửi về; màu chỉ để phân biệt ô, không phải hình ảnh đồ họa gốc.</p>
       <div id="map"><span class="muted">Đang chờ gói tin map template…</span></div>
-      <h2 style="margin-top:16px">Sơ đồ vị trí trong map</h2>
-      <p class="muted">Đang ghép ảnh nền NRO gốc từ gói map và thư mục res/x1/bgItem. Các ô màu vẫn là lớp chẩn đoán tile; ảnh nền thật được vẽ theo tọa độ server.</p>
+      <h2 style="margin-top:16px">Ảnh nền gốc trong map</h2>
+      <p class="muted">Đang ghép ảnh nền NRO gốc từ gói map và thư mục res/x1/bgItem. Chỉ vẽ ảnh nền gốc từ gói -31. Tile ID hiện là dữ liệu va chạm, chưa phải mã ảnh sprite.</p>
       <div style="overflow:auto;background:#080d14;border-radius:8px;padding:6px">
         <canvas id="sceneCanvas" width="240" height="240" aria-label="Sơ đồ tile và vị trí thực thể"></canvas>
       </div>
@@ -165,17 +165,12 @@
       canvas.style.width = canvas.width + "px";
       canvas.style.height = canvas.height + "px";
       const ctx = canvas.getContext("2d");
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      scene.tiles.forEach((id, index) => {
-        const x = (index % scene.width) * tile;
-        const y = Math.floor(index / scene.width) * tile;
-        const hue = (Number(id) * 37) % 360;
-        ctx.fillStyle = Number(id) === 0 ? "#172332" : "hsl(" + hue + " 28% 27%)";
-        ctx.fillRect(x, y, tile, tile);
-        ctx.strokeStyle = "rgba(210,225,245,.12)";
-        ctx.strokeRect(x + .5, y + .5, tile - 1, tile - 1);
-      });
+      ctx.fillStyle = "#080d14";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+      // The -82 packet contains collision/type metadata, not drawable sprite IDs.
+      // Render only verified original -31 background placements until the real
+      // tile-atlas mapping and character sprite pipeline are implemented.
       const placedBackgrounds = planBgImagePlacements(backgroundLayers, tile);
       let ready = 0;
       let pending = 0;
@@ -204,7 +199,7 @@
       scene.mobs.forEach((mob, i) => marker(mob, "#ff626e", 5, "Q" + (i + 1)));
       scene.npcs.forEach((npc, i) => marker(npc, "#56b8ff", 5, "N" + (i + 1)));
       marker(scene.player, "#ffd166", 6, "YOU");
-      $("renderStatus").textContent = "Ảnh nền gốc: " + ready + "/" + placedBackgrounds.length + " vị trí đã ghép • " + pending + " đang tải • " + missing + " ảnh lỗi. Ảnh được đặt theo tileX/tileY và layer từ gói -31.";
+      $("renderStatus").textContent = "Ảnh nền gốc: " + ready + "/" + placedBackgrounds.length + " vị trí đã ghép • " + pending + " đang tải • " + missing + " ảnh lỗi. Chưa vẽ atlas tile/nhân vật vì chưa xác minh được ánh xạ sprite gốc.";
     };
     const disconnect = () => {
       if (socket) socket.close();
