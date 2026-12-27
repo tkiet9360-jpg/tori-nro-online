@@ -31,8 +31,6 @@ services:
       DB_HOST: mysql
       DB_PORT: 3306
       GAME_PORT: 14445
-    volumes:
-      - ./java-server/res:/app/res:ro
     expose:
       - "14445"
     depends_on:
@@ -51,8 +49,6 @@ services:
       GAME_PORT: 14445
       TORI_RES_DIR: /app/res
       GATEWAY_TOKEN: ${GATEWAY_TOKEN:-}
-    volumes:
-      - ./java-server/res:/app/res:ro
     ports:
       - "8080:8080"
     depends_on:
