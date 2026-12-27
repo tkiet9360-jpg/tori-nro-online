@@ -48,7 +48,7 @@ test("parses the exact updateMap payload layout", () => {
 
 test("rejects truncated and trailing map catalog bytes", () => {
   assert.throws(() => parseMapCatalog(Uint8Array.from([6, 1, 1, 0])), /truncated/i);
-  assert.throws(() => parseMapCatalog(Uint8Array.from([6, 1, 0, 0, 99])), /trailing/i);
+  assert.throws(() => parseMapCatalog(Uint8Array.from([6, 1, 0, 0, 0, 99])), /trailing/i);
 });
 
 test("rejects an unexpected map-catalog subcommand", () => {
