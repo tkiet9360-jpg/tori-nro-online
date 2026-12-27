@@ -52,6 +52,18 @@
     <p id="loginStatus" class="muted">Chờ bắt tay và gửi thông tin Client hợp lệ.</p>
     <button id="requestCharacters" class="secondary" disabled>Yêu cầu chọn nhân vật</button>
     <p id="characterStatus" class="muted">Chưa nhận trạng thái chọn nhân vật.</p>
+    <div id="createCharacterPanel" hidden style="margin-top:14px;padding-top:12px;border-top:1px solid #344256">
+      <h2>Tạo nhân vật mới</h2>
+      <p class="muted">Server gốc chấp nhận tên 5–10 chữ/số. Giới tính: 0, 1 hoặc 2; kiểu tóc là mã byte lấy từ Client gốc.</p>
+      <label for="characterName">Tên nhân vật</label>
+      <input id="characterName" maxlength="10" autocomplete="off" spellcheck="false" placeholder="Ví dụ: Tori123">
+      <div class="grid" style="margin-top:10px">
+        <div><label for="characterGender">Giới tính / hệ</label><select id="characterGender" style="width:100%;padding:12px;border-radius:9px;background:#0d1420;color:white"><option value="0">0</option><option value="1">1</option><option value="2">2</option></select></div>
+        <div><label for="characterHair">Mã tóc (Client gốc)</label><input id="characterHair" type="number" min="0" max="255" value="0" inputmode="numeric"></div>
+      </div>
+      <button id="createCharacterButton" disabled>Tạo nhân vật</button>
+      <p id="createCharacterStatus" class="muted">Chờ server xác nhận màn hình chọn nhân vật.</p>
+    </div>
   </section>
   <section class="panel">
     <h2>Tổng quan dữ liệu nhận được</h2>
@@ -100,8 +112,8 @@
   </section>
   <script type="module">
     import { ToriProtocol } from "./protocol.js";
-    import { sendClientInfo, sendLogin } from "./bootstrap.js";
-    import { parseMapCatalog, parseMapScene, parseTileSet, parseBgTemplateLayer, parseBgTemplateImage, planBgImagePlacements } from "./server-data.js";
+    import { sendClientInfo, sendLogin, sendCreateCharacter } from "./bootstrap.js";
+    import { parseMapCatalog, parseMapScene, parseTileSet, parseBgTemplateLayer, parseBgTemplateImage, planBgImagePlacements, parseServerDialog } from "./server-data.js";
     const $ = (id) => document.getElementById(id);
     let socket = null;
     let protocol = null;
@@ -237,6 +249,9 @@
       characterSelectReady = false;
       $("requestCharacters").disabled = true;
       $("characterStatus").textContent = "Chưa nhận trạng thái chọn nhân vật.";
+      $("createCharacterPanel").hidden = true;
+      $("createCharacterButton").disabled = true;
+      createCharacterSent = false;
       $("loginButton").disabled = true;
       $("loginPassword").value = "";
       $("sendClientInfo").disabled = true;
@@ -291,6 +306,7 @@
       }
     });
     const loginState = $("loginStatus");
+    let createCharacterSent = false;
     let loginAccepted = false;
     let characterSelectReady = false;
     const requestCharacterSelection = () => {
@@ -304,6 +320,21 @@
       }
     };
     $("requestCharacters").addEventListener("click", requestCharacterSelection);
+    $("createCharacterButton").addEventListener("click", () => {
+      if (!protocol || !socket || socket.readyState !== WebSocket.OPEN || !characterSelectReady || createCharacterSent) return;
+      const name = $("characterName").value.trim();
+      const gender = Number($("characterGender").value);
+      const hair = Number($("characterHair").value);
+      try {
+        sendCreateCharacter(protocol, (bytes) => socket.send(bytes), { name, gender, hair });
+        createCharacterSent = true;
+        $("createCharacterButton").disabled = true;
+        $("createCharacterStatus").textContent = "Đã gửi yêu cầu tạo nhân vật. Đang chờ server phản hồi; chưa xác nhận tạo thành công.";
+        log("Đã gửi command -28/2 tạo nhân vật • name=" + name + " • gender=" + gender + " • hair=" + hair);
+      } catch (error) {
+        $("createCharacterStatus").textContent = "Không gửi được: " + error.message;
+      }
+    });
     $("loginButton").addEventListener("click", () => {
       if (!protocol || !handshakeReady || !clientInfoSent || !socket || socket.readyState !== WebSocket.OPEN) return;
       const username = $("loginUser").value.trim();
@@ -337,8 +368,13 @@
           log("Nhận command " + packet.command + " • payload " + packet.payload.length + " byte");
           try {
             if (packet.command === -26) {
-              const message = new TextDecoder().decode(packet.payload.slice(2));
+              const message = parseServerDialog(packet.payload);
               loginState.textContent = "Server thông báo: " + message;
+              if (createCharacterSent) {
+                $("createCharacterStatus").textContent = "Server phản hồi: " + message;
+                createCharacterSent = false;
+                $("createCharacterButton").disabled = false;
+              }
               log("Server dialog (-26): " + message);
             } else if (packet.command === -28 && packet.payload[0] === 4 && clientInfoSent) {
               loginAccepted = true;
@@ -347,7 +383,9 @@
               log("Nhận command -28/4 (updateVersion) sau đăng nhập; bật yêu cầu chọn nhân vật.");
             } else if (packet.command === 2 && loginAccepted) {
               characterSelectReady = true;
-              $("characterStatus").textContent = "Server đã gửi tín hiệu mở màn hình chọn/tạo nhân vật (command 2).";
+              $("characterStatus").textContent = "Server đã mở bước chọn/tạo nhân vật.";
+              $("createCharacterPanel").hidden = false;
+              $("createCharacterButton").disabled = false;
               log("Đã nhận command 2: initSelectChar.");
             } else if (packet.command === -28 && packet.payload[0] === 6) {
               mapCatalog = parseMapCatalog(packet.payload);
