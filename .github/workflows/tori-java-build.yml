@@ -27,6 +27,19 @@ jobs:
           distribution: temurin
           java-version: '8'
           cache: maven
+      - name: Validate deployment configuration and MySQL initializer
+        env:
+          MYSQL_ROOT_PASSWORD: RootPass123456
+          DB_USER: tori_app
+          DB_PASSWORD: AppPass123456
+          GATEWAY_TOKEN: ci-test-token
+        run: |
+          sh -n deploy/mysql/init/01-create-schemas.sh
+          if DB_USER='invalid-user' DB_PASSWORD=AppPass123 MYSQL_ROOT_PASSWORD=RootPass123 sh deploy/mysql/init/01-create-schemas.sh; then
+            echo "Unsafe DB_USER unexpectedly passed validation" >&2
+            exit 1
+          fi
+          docker compose config --quiet
       - name: Compile and package original server
         working-directory: java-server
         run: mvn -B -DskipTests package
