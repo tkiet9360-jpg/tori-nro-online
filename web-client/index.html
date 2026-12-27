@@ -119,7 +119,7 @@
   </section>
   <script type="module">
     import { ToriProtocol } from "./protocol.js";
-    import { sendClientInfo, sendLogin, sendCreateCharacter, sendMove } from "./bootstrap.js";
+    import { sendClientInfo, sendLogin, sendCreateCharacter, sendMove, sendCharacterSelectionRequest } from "./bootstrap.js";
     import { parseMapCatalog, parseMapScene, parseTileSet, parseBgTemplateLayer, parseBgTemplateImage, planBgImagePlacements, parseServerDialog } from "./server-data.js";
     const $ = (id) => document.getElementById(id);
     // The page may be hosted on GitHub Pages while assets are served by the
@@ -453,12 +453,15 @@
     let createCharacterSent = false;
     let loginAccepted = false;
     let characterSelectReady = false;
+    let characterSelectionRequested = false;
     const requestCharacterSelection = () => {
-      if (!protocol || !socket || socket.readyState !== WebSocket.OPEN || !loginAccepted) return;
+      if (!protocol || !socket || socket.readyState !== WebSocket.OPEN || !loginAccepted || characterSelectionRequested) return;
       try {
-        protocol.send(-28, Uint8Array.of(13), (bytes) => socket.send(bytes));
-        loginState.textContent = "Đã yêu cầu dữ liệu chọn nhân vật từ server.";
-        log("Đã gửi command -28/13 để yêu cầu chọn nhân vật.");
+        sendCharacterSelectionRequest(protocol, (bytes) => socket.send(bytes));
+        characterSelectionRequested = true;
+        $("requestCharacters").disabled = true;
+        loginState.textContent = "Đã yêu cầu server mở nhân vật hoặc vào game.";
+        log("Đã tự gửi command -28/13 sau khi server xác nhận đăng nhập.");
       } catch (error) {
         loginState.textContent = "Không gửi được yêu cầu chọn nhân vật: " + error.message;
       }
@@ -527,7 +530,8 @@
               loginAccepted = true;
               $("requestCharacters").disabled = false;
               loginState.textContent = "Server đã vào nhánh sau đăng nhập. Có thể yêu cầu chọn nhân vật.";
-              log("Nhận command -28/4 (updateVersion) sau đăng nhập; bật yêu cầu chọn nhân vật.");
+              log("Nhận command -28/4 (updateVersion): đăng nhập được chấp nhận.");
+              requestCharacterSelection();
             } else if (packet.command === 2 && loginAccepted) {
               characterSelectReady = true;
               $("characterStatus").textContent = "Server đã mở bước chọn/tạo nhân vật.";
