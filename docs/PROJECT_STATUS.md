@@ -12,6 +12,7 @@ Last verified update: 2026-12-27
 - Eight original MySQL schemas and their supplied SQL dump names are documented in `docs/DATABASE_SETUP.md`.
 - Browser-side protocol diagnostic and key handshake code are in `web-client/`.
 - Browser protocol automated tests: 5/5 passing, including fragmented handshake, ordinary packets, legacy three-byte server packet lengths, and client packet encoding.
+- The browser handshake parser now also reads the Java server's modified-UTF username, advertised TCP port, and connect flag from the original `-27` response; CI re-tested successfully.
 
 ## Still incomplete
 
