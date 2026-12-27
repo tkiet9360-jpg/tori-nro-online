@@ -39,7 +39,7 @@ The handler rejects login if client setup has not completed, if the session is a
 ## Character selection and creation
 
 - After login, the server's `Service.initSelectChar()` sends an empty command `2`. The browser must handle this server packet as the character-selection state.
-- Character creation is command `-28`, subcommand `2`, followed by name (Java modified-UTF), gender byte, and hair byte.
+- Character creation is command `-28`, subcommand `2`, followed by name (Java modified-UTF), gender byte, and hair byte. `web-client/bootstrap.js` now exports `buildCreateCharacterPayload()` and `sendCreateCharacter()` with validation for 5–10 ASCII alphanumeric characters, gender 0–2, and hair 0–255.
 - The server lowercases the name and accepts only 5–10 ASCII letters/digits. It checks for duplicate names and creates a character only for gender values 0, 1, or 2.
 - A newly created character is assigned a starting map and position by the server; the browser must wait for authoritative server packets rather than inventing local character state.
 
