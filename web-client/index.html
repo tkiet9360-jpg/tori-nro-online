@@ -33,6 +33,13 @@
     <button id="connect">Kết nối</button><button id="disconnect" class="secondary">Ngắt kết nối</button>
     <p class="status"><span id="dot" class="dot"></span><span id="status">Chưa kết nối</span></p>
     <p class="warning">Không nhập mật khẩu tại đây. Chỉ kết nối gateway do bạn quản lý.</p>
+    <div class="grid" style="margin-top:12px">
+      <div><label for="clientType">Mã loại client (đúng bản server)</label><input id="clientType" inputmode="numeric" placeholder="Nhập typeClient"></div>
+      <div><label for="clientVersion">Chuỗi phiên bản (đúng bản client)</label><input id="clientVersion" placeholder="Nhập version gốc"></div>
+      <div><label for="zoomLevel">Mức zoom tài nguyên</label><select id="zoomLevel" style="width:100%;padding:12px;border-radius:9px;background:#0d1420;color:white"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option></select></div>
+    </div>
+    <button id="sendClientInfo" class="secondary" disabled>Gửi thông tin client sau handshake</button>
+    <p class="muted">Chỉ gửi khi đã xác định đúng mã client và phiên bản từ bản NRO gốc; không tự đoán để tránh server từ chối hoặc tải sai tài nguyên.</p>
   </section>
   <section class="panel">
     <h2>Tổng quan dữ liệu nhận được</h2>
@@ -81,10 +88,13 @@
   </section>
   <script type="module">
     import { ToriProtocol } from "./protocol.js";
+    import { sendClientInfo } from "./bootstrap.js";
     import { parseMapCatalog, parseMapScene, parseTileSet, parseBgTemplateLayer, parseBgTemplateImage, planBgImagePlacements } from "./server-data.js";
     const $ = (id) => document.getElementById(id);
     let socket = null;
     let protocol = null;
+    let handshakeReady = false;
+    let clientInfoSent = false;
     let mapCatalog = null;
     let tileSet = null;
     let backgroundLayers = [];
@@ -207,6 +217,9 @@
       if (socket) socket.close();
       socket = null;
       if (protocol) protocol.reset();
+      handshakeReady = false;
+      clientInfoSent = false;
+      $("sendClientInfo").disabled = true;
       requestedBgImages.clear();
       setStatus("Đã ngắt kết nối");
     };
@@ -231,6 +244,30 @@
         $("assetStatus").textContent = "Không tải được ảnh. Kiểm tra tên file, đường dẫn và TORI_RES_DIR trên gateway.";
       };
       assetPreview.src = url;
+    });
+    $("sendClientInfo").addEventListener("click", () => {
+      if (!protocol || !handshakeReady || clientInfoSent || !socket || socket.readyState !== WebSocket.OPEN) return;
+      const typeClient = Number($("clientType").value.trim());
+      const zoomLevel = Number($("zoomLevel").value);
+      const version = $("clientVersion").value.trim();
+      if (!Number.isInteger(typeClient) || typeClient < 0 || typeClient > 255 || !version) {
+        setStatus("Cần nhập đúng mã client và version gốc", "bad");
+        return;
+      }
+      try {
+        sendClientInfo(protocol, (bytes) => socket.send(bytes), {
+          typeClient, zoomLevel, width: Math.max(1, Math.round(window.innerWidth)),
+          height: Math.max(1, Math.round(window.innerHeight)), isBigEndian: false,
+          isQwerty: false, isTouch: true, version
+        });
+        clientInfoSent = true;
+        $("sendClientInfo").disabled = true;
+        setStatus("Đã gửi thông tin client • đang chờ server", "ok");
+        log("Đã gửi command -29/2 • typeClient=" + typeClient + " • zoom=" + zoomLevel + " • viewport=" + window.innerWidth + "×" + window.innerHeight);
+      } catch (error) {
+        setStatus("Không gửi được thông tin client", "bad");
+        log("Client info error: " + error.message);
+      }
     });
     $("disconnect").addEventListener("click", disconnect);
     $("connect").addEventListener("click", () => {
@@ -295,7 +332,9 @@
           }
         },
         onKey: (ready, key, info) => {
-          if (ready) setStatus("Đã bắt tay giao thức • chờ dữ liệu game", "ok");
+          handshakeReady = ready;
+          $("sendClientInfo").disabled = !ready || clientInfoSent;
+          if (ready) setStatus("Đã bắt tay giao thức • chờ thông tin client", "ok");
           else if (key === null) log("Đã xóa trạng thái khóa");
           if (ready) log("Handshake thành công • key " + key.length + " byte • server " + (info?.port ?? "?"));
         },
