@@ -15,6 +15,7 @@ The gateway forwards binary WebSocket packets at `/game` to the original Java se
 - `GAME_PORT`: Java server TCP port (default `14445`)
 - `MAX_GAME_CONNECTIONS`: maximum concurrent browser sessions (default `50`)
 - `GATEWAY_TOKEN`: optional shared secret; clients connect to `/game?token=...`
+- `TORI_RES_DIR`: root folder for read-only game assets (default `java-server/res`)
 
 Copy `.env.example` to `.env` for local setup. Replace all example passwords and secrets. Never commit real credentials.
 
@@ -22,7 +23,7 @@ Copy `.env.example` to `.env` for local setup. Replace all example passwords and
 
 - `GET /health`: confirms the gateway process is running; it does not check the Java server.
 - `GET /ready`: checks whether the configured Java TCP server is reachable; returns HTTP 503 when it is not.
-- `GET /assets/<path>`: read-only access to files inside `TORI_RES_DIR` (defaults to `java-server/res`).
+- `GET /assets/<path>`: read-only access to files inside `TORI_RES_DIR`.
 - `WS /game`: binary game packet relay.
 
 ### Run locally
@@ -32,6 +33,21 @@ npm install
 npm test
 npm start
 ```
+
+### Build and run with Docker
+
+```sh
+docker build -t tori-nro-gateway .
+docker run --rm -p 8080:8080 \
+  -e GAME_HOST=YOUR_JAVA_SERVER_HOST \
+  -e GAME_PORT=14445 \
+  -e GATEWAY_TOKEN=YOUR_LONG_RANDOM_TOKEN \
+  -e TORI_RES_DIR=/app/res \
+  -v /absolute/path/to/res:/app/res:ro \
+  tori-nro-gateway
+```
+
+The mounted resource directory is optional for packet relay but required by the browser client's `/assets/` previews. Keep the Java server reachable from inside the container. Do not expose the Java TCP port publicly unless the server is configured and protected for that use.
 
 For a real connection, the Java server must already be running and reachable from the gateway at `GAME_HOST:GAME_PORT`. A successful `/health` response alone does not mean the game server is available; check `/ready`.
 
