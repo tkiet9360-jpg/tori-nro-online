@@ -87,8 +87,8 @@
         <canvas id="sceneCanvas" width="240" height="240" aria-label="Sơ đồ tile và vị trí thực thể"></canvas>
       </div>
       <div class="muted">🟡 Nhân vật • 🔴 Quái • 🔵 NPC • Ảnh nền lấy từ res/x1/bgItem</div>
-      <div class="muted">Điều khiển thử (gửi lệnh di chuyển tới server):</div>
-      <div id="movePad" style="display:grid;grid-template-columns:repeat(3,58px);gap:6px;justify-content:center;margin:12px auto">
+      <div class="muted">Điều khiển: giữ phím mũi tên/WASD hoặc nhấn giữ nút trên màn hình; chạm map để đi tới vị trí:</div>
+      <div id="movePad" style="display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;margin:12px auto;touch-action:none">
         <span></span><button type="button" data-move="up" disabled>▲</button><span></span>
         <button type="button" data-move="left" disabled>◀</button><button type="button" data-move="down" disabled>▼</button><button type="button" data-move="right" disabled>▶</button>
       </div>
@@ -249,8 +249,12 @@
       $("renderStatus").textContent = "Ảnh nền gốc: " + ready + "/" + placedBackgrounds.length + " vị trí đã ghép • " + pending + " đang tải • " + missing + " ảnh lỗi. Chưa vẽ atlas tile/nhân vật vì chưa xác minh được ánh xạ sprite gốc.";
     };
     const moveStep = 32;
+    let desiredPosition = null;
+    let moveRepeatTimer = null;
+    let activeMoveDirection = null;
     const moveEnabled = (enabled) => {
       document.querySelectorAll("[data-move]").forEach((button) => { button.disabled = !enabled; });
+      if (!enabled) stopMoving();
     };
     const sendMoveTo = (x, y) => {
       if (!protocol || !socket || socket.readyState !== WebSocket.OPEN || !currentScene) return;
@@ -258,20 +262,65 @@
       const targetY = Math.max(0, Math.min(32767, Math.round(y)));
       try {
         sendMove(protocol, (bytes) => socket.send(bytes), { type: 0, x: targetX, y: targetY });
-        $("moveStatus").textContent = "Đã gửi lệnh di chuyển tới " + targetX + ", " + targetY + ". Chờ server cập nhật vị trí.";
+        desiredPosition = { x: targetX, y: targetY };
+        $("moveStatus").textContent = "Đã gửi tọa độ " + targetX + ", " + targetY + " tới server.";
         log("Gửi move -7 tới (" + targetX + ", " + targetY + ").");
       } catch (error) {
         $("moveStatus").textContent = "Không gửi được lệnh di chuyển: " + error.message;
       }
     };
+    const moveDirection = (direction) => {
+      if (!currentScene) return;
+      const p = desiredPosition || currentScene.player;
+      sendMoveTo(p.x + (direction === "right" ? moveStep : direction === "left" ? -moveStep : 0),
+        p.y + (direction === "down" ? moveStep : direction === "up" ? -moveStep : 0));
+    };
+    const stopMoving = () => {
+      if (moveRepeatTimer !== null) window.clearInterval(moveRepeatTimer);
+      moveRepeatTimer = null;
+      activeMoveDirection = null;
+    };
+    const startMoving = (direction) => {
+      if (!currentScene || !protocol || !socket || socket.readyState !== WebSocket.OPEN) return;
+      if (activeMoveDirection === direction) return;
+      stopMoving();
+      activeMoveDirection = direction;
+      moveDirection(direction);
+      moveRepeatTimer = window.setInterval(() => moveDirection(direction), 180);
+    };
     document.querySelectorAll("[data-move]").forEach((button) => {
-      button.addEventListener("click", () => {
-        if (!currentScene) return;
-        const p = currentScene.player;
-        const direction = button.dataset.move;
-        sendMoveTo(p.x + (direction === "right" ? moveStep : direction === "left" ? -moveStep : 0),
-          p.y + (direction === "down" ? moveStep : direction === "up" ? -moveStep : 0));
+      button.style.touchAction = "none";
+      button.addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        if (button.disabled) return;
+        try { button.setPointerCapture(event.pointerId); } catch {}
+        startMoving(button.dataset.move);
       });
+      button.addEventListener("pointerup", stopMoving);
+      button.addEventListener("pointercancel", stopMoving);
+      button.addEventListener("lostpointercapture", stopMoving);
+      button.addEventListener("contextmenu", (event) => event.preventDefault());
+    });
+    window.addEventListener("pointerup", stopMoving);
+    window.addEventListener("blur", stopMoving);
+    const keyboardDirections = new Map([
+      ["ArrowUp", "up"], ["w", "up"], ["W", "up"],
+      ["ArrowDown", "down"], ["s", "down"], ["S", "down"],
+      ["ArrowLeft", "left"], ["a", "left"], ["A", "left"],
+      ["ArrowRight", "right"], ["d", "right"], ["D", "right"]
+    ]);
+    const heldKeys = new Set();
+    window.addEventListener("keydown", (event) => {
+      const direction = keyboardDirections.get(event.key);
+      if (!direction || !currentScene || event.repeat || event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
+      event.preventDefault();
+      heldKeys.add(event.key);
+      startMoving(direction);
+    });
+    window.addEventListener("keyup", (event) => {
+      if (!heldKeys.delete(event.key)) return;
+      const stillHeld = [...heldKeys].some((key) => keyboardDirections.get(key) === activeMoveDirection);
+      if (!stillHeld) stopMoving();
     });
     $("sceneCanvas").addEventListener("click", (event) => {
       if (!currentScene) return;
