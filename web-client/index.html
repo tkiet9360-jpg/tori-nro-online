@@ -350,7 +350,7 @@
       activeMoveDirection = null;
     };
     const startMoving = (direction) => {
-      if (!currentScene || !protocol || !socket || socket.readyState !== WebSocket.OPEN) return;
+      if (!loginAccepted || !currentScene || !protocol || !socket || socket.readyState !== WebSocket.OPEN) return;
       if (activeMoveDirection === direction) return;
       stopMoving();
       activeMoveDirection = direction;
@@ -381,7 +381,7 @@
     const heldKeys = new Set();
     window.addEventListener("keydown", (event) => {
       const direction = keyboardDirections.get(event.key);
-      if (!direction || !currentScene || event.repeat || event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
+      if (!direction || !loginAccepted || !currentScene || event.repeat || event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
       event.preventDefault();
       heldKeys.add(event.key);
       startMoving(direction);
@@ -669,8 +669,18 @@
           if (event.data instanceof ArrayBuffer) connectionProtocol.feed(new Uint8Array(event.data));
           else log("Bỏ qua frame không phải binary");
         });
-        connection.addEventListener("close", () => { if (socket === connection) setStatus("Kết nối đã đóng", "bad"); });
-        connection.addEventListener("error", () => { if (socket === connection) { setStatus("Không kết nối được gateway", "bad"); log("WebSocket error"); } });
+        connection.addEventListener("close", () => {
+          if (socket !== connection) return;
+          disconnect();
+          setStatus("Kết nối đã đóng", "bad");
+          log("Kết nối đóng: đã khóa điều khiển và xóa trạng thái phiên đăng nhập.");
+        });
+        connection.addEventListener("error", () => {
+          if (socket !== connection) return;
+          disconnect();
+          setStatus("Không kết nối được gateway", "bad");
+          log("WebSocket error: đã khóa điều khiển và xóa trạng thái phiên.");
+        });
       } catch (error) {
         setStatus("Không thể tạo kết nối", "bad"); log(error.message);
       }
