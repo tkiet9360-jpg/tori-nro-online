@@ -22,6 +22,14 @@ java-server/
       ...
 ```
 
+To install the archive without unpacking SQL dumps or old Java build outputs, run this from the repository root:
+
+```bash
+python3 tools/install_tori_resources.py /path/to/20261227-062257.zip
+```
+
+The installer verifies ZIP integrity and the expected resource folders, extracts only the top-level `res/` tree, refuses to overwrite an existing `java-server/res/`, and checks that at least 50,000 PNG files were installed. It installs resources locally; do not commit the large resource tree or private SQL dumps to the public repository.
+
 The archive inspection verified that x1-x4 each contain `bg/`, `bgItem/`, `effect/`, `ImgSources/`, `ImgByName/`, `mob/`, and `icon/`. The archive also contains `img/` in x2-x4 (nine PNGs each), but not x1. The inspected Java source does not contain a loader for a separate `res/xN/img/` folder, so do not create or populate one artificially.
 
 Verified Java loader paths include:
