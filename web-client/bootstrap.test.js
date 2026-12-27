@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildClientInfoPayload, buildLoginPayload } from "./bootstrap.js";
+import { buildClientInfoPayload, buildLoginPayload, buildCreateCharacterPayload } from "./bootstrap.js";
 
 function readUtf(bytes, offset) {
   const length = (bytes[offset] << 8) | bytes[offset + 1];
@@ -52,4 +52,21 @@ test("rejects unsupported zoom levels and oversized dimensions", () => {
   assert.throws(() => buildClientInfoPayload({
     typeClient: 1, zoomLevel: 1, width: 0x80000000, height: 100, version: "v"
   }), /32-bit/);
+});
+
+
+test("builds create-character payload in the server's exact field order", () => {
+  const payload = buildCreateCharacterPayload({ name: "Tori123", gender: 1, hair: 12 });
+  assert.equal(payload[0], 2);
+  const field = readUtf(payload, 1);
+  assert.equal(new TextDecoder().decode(field.bytes), "Tori123");
+  assert.deepEqual([...payload.slice(field.next)], [1, 12]);
+  assert.equal(field.next + 2, payload.length);
+});
+
+test("rejects invalid character names and character options", () => {
+  assert.throws(() => buildCreateCharacterPayload({ name: "abc", gender: 1, hair: 0 }), /5–10/);
+  assert.throws(() => buildCreateCharacterPayload({ name: "bad name", gender: 1, hair: 0 }), /5–10/);
+  assert.throws(() => buildCreateCharacterPayload({ name: "Tori123", gender: 3, hair: 0 }), /gender/);
+  assert.throws(() => buildCreateCharacterPayload({ name: "Tori123", gender: 1, hair: 256 }), /hair/);
 });
