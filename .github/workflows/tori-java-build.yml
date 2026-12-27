@@ -36,6 +36,7 @@ jobs:
         run: |
           set -eu
           sh -n deploy/mysql/init/01-create-schemas.sh
+          sh -n deploy/mysql/init/02-import-original-dumps.sh
           if DB_USER='invalid-user' DB_PASSWORD=AppPass123 MYSQL_ROOT_PASSWORD=RootPass123 sh deploy/mysql/init/01-create-schemas.sh; then
             echo "Unsafe DB_USER unexpectedly passed validation" >&2
             exit 1
