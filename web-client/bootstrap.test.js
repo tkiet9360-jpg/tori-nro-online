@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildClientInfoPayload, buildLoginPayload, buildCreateCharacterPayload } from "./bootstrap.js";
+import { buildClientInfoPayload, buildLoginPayload, buildCreateCharacterPayload, sendCharacterSelectionRequest } from "./bootstrap.js";
 
 function readUtf(bytes, offset) {
   const length = (bytes[offset] << 8) | bytes[offset + 1];
@@ -69,4 +69,15 @@ test("rejects invalid character names and character options", () => {
   assert.throws(() => buildCreateCharacterPayload({ name: "bad name", gender: 1, hair: 0 }), /5–10/);
   assert.throws(() => buildCreateCharacterPayload({ name: "Tori123", gender: 3, hair: 0 }), /gender/);
   assert.throws(() => buildCreateCharacterPayload({ name: "Tori123", gender: 1, hair: 256 }), /hair/);
+});
+
+test("requests character selection with command -28 subcommand 13", () => {
+  const calls = [];
+  const protocol = { send: (...args) => calls.push(args) };
+  const sendBytes = () => {};
+  sendCharacterSelectionRequest(protocol, sendBytes);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][0], -28);
+  assert.deepEqual([...calls[0][1]], [13]);
+  assert.equal(calls[0][2], sendBytes);
 });
