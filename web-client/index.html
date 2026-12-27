@@ -4,70 +4,154 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#10151e">
-  <title>TORI • Web Protocol Test</title>
+  <title>TORI • Bộ kiểm tra dữ liệu game</title>
   <style>
-    :root{color-scheme:dark;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#10151e;color:#f5f7fb}
-    *{box-sizing:border-box}body{margin:0;padding:20px;max-width:760px;margin-inline:auto}
-    h1{font-size:24px;margin:6px 0 4px}p{color:#aeb9c9;line-height:1.5}
-    .panel{background:#1a2432;border:1px solid #344256;border-radius:14px;padding:16px;margin:14px 0}
-    label{display:block;font-size:13px;color:#b8c4d4;margin-bottom:7px}
-    input{width:100%;padding:13px;border-radius:9px;border:1px solid #52627a;background:#0d1420;color:white;font-size:15px}
-    button{border:0;border-radius:9px;padding:12px 16px;font-weight:700;background:#e2b65d;color:#1b1b1b;margin-top:12px}
-    button.secondary{background:#39485d;color:#fff;margin-left:8px}
-    .status{font-weight:700}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#8793a3;margin-right:8px}
-    .dot.ok{background:#3fd28a}.dot.bad{background:#ff6677}
-    pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0a1019;padding:12px;border-radius:9px;min-height:160px;max-height:42vh;overflow:auto;font-size:12px;color:#d3dfed}
-    .warning{font-size:13px;color:#e8c77f}
+    :root{color-scheme:dark;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0c121b;color:#f4f7fb}
+    *{box-sizing:border-box}body{margin:0;padding:16px;max-width:1000px;margin-inline:auto}
+    h1{font-size:23px;margin:5px 0}h2{font-size:16px;margin:0 0 12px}
+    p{color:#aeb9c9;line-height:1.5}.panel{background:#172231;border:1px solid #344256;border-radius:14px;padding:15px;margin:13px 0}
+    label{display:block;font-size:13px;color:#b8c4d4;margin:0 0 7px}
+    input{width:100%;padding:12px;border-radius:9px;border:1px solid #52627a;background:#0d1420;color:white;font-size:15px}
+    button{border:0;border-radius:9px;padding:12px 15px;font-weight:700;background:#e2b65d;color:#1b1b1b;margin:10px 6px 0 0}
+    button.secondary{background:#39485d;color:#fff}.status{font-weight:700}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#8793a3;margin-right:8px}.dot.ok{background:#3fd28a}.dot.bad{background:#ff6677}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}.stat{background:#0e1724;border-radius:9px;padding:10px}.stat b{display:block;font-size:20px;color:#f2cc7a}.stat small{color:#9eafc3}
+    #map{display:grid;gap:1px;overflow:auto;background:#070c12;padding:5px;border-radius:8px;max-height:55vh;touch-action:pan-x pan-y}
+    .tile{display:grid;place-items:center;min-width:16px;aspect-ratio:1;background:#24364b;color:#dbe7f5;font:10px ui-monospace,monospace;border:1px solid #34485e}
+    .tile:nth-child(4n){background:#314b50}.tile:nth-child(7n){background:#514333}
+    .muted{color:#9eafc3;font-size:13px}.warning{font-size:13px;color:#e8c77f}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0a1019;padding:12px;border-radius:9px;min-height:100px;max-height:34vh;overflow:auto;font-size:12px;color:#d3dfed}
+    .catalog{display:flex;flex-wrap:wrap;gap:6px}.chip{background:#26384c;border:1px solid #40536b;border-radius:20px;padding:5px 9px;font-size:12px}
+    @media(min-width:700px){.columns{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
   </style>
 </head>
 <body>
-  <h1>🐉 TORI • Kiểm tra kết nối</h1>
-  <p>Công cụ kiểm tra WebSocket và bắt tay giao thức gốc. Đây chưa phải bản game để đăng nhập hoặc chơi.</p>
+  <h1>🐉 TORI NRO • Kiểm tra bản đồ</h1>
+  <p>Kết nối gateway để đọc dữ liệu bản đồ, danh sách NPC/quái và tile ID từ máy chủ gốc. Bản này là công cụ kiểm tra dữ liệu, chưa phải client để đăng nhập/chơi.</p>
   <section class="panel">
     <label for="url">Địa chỉ WebSocket Gateway</label>
     <input id="url" value="wss://YOUR-GATEWAY-HOST/game" autocomplete="url" spellcheck="false">
-    <button id="connect">Kết nối & bắt tay</button>
-    <button id="disconnect" class="secondary">Ngắt kết nối</button>
+    <button id="connect">Kết nối</button><button id="disconnect" class="secondary">Ngắt kết nối</button>
     <p class="status"><span id="dot" class="dot"></span><span id="status">Chưa kết nối</span></p>
-    <p class="warning">Không nhập mật khẩu tài khoản ở trang kiểm tra này. Chỉ dùng gateway do bạn kiểm soát.</p>
+    <p class="warning">Không nhập mật khẩu tại đây. Chỉ kết nối gateway do bạn quản lý.</p>
   </section>
   <section class="panel">
-    <strong>Gói tin nhận được</strong>
-    <pre id="log">Chờ kết nối…</pre>
+    <h2>Tổng quan dữ liệu nhận được</h2>
+    <div class="grid">
+      <div class="stat"><b id="mapCount">0</b><small>Bản đồ trong catalog</small></div>
+      <div class="stat"><b id="tileCount">0</b><small>Ô tile của map hiện tại</small></div>
+      <div class="stat"><b id="mobCount">0</b><small>Quái trong map</small></div>
+      <div class="stat"><b id="npcCount">0</b><small>NPC trong map</small></div>
+    </div>
+    <p class="muted" id="mapMeta">Chưa nhận dữ liệu bản đồ.</p>
+    <div id="catalog" class="catalog"></div>
+  </section>
+  <section class="columns">
+    <section class="panel">
+      <h2>Lưới tile ID (dữ liệu thô)</h2>
+      <p class="muted">Mỗi ô hiển thị mã tile máy chủ gửi về; màu chỉ để phân biệt ô, không phải hình ảnh đồ họa gốc.</p>
+      <div id="map"><span class="muted">Đang chờ gói tin map template…</span></div>
+    </section>
+    <section class="panel">
+      <h2>Thực thể trong map</h2>
+      <pre id="entities">Chưa có dữ liệu.</pre>
+    </section>
+  </section>
+  <section class="panel">
+    <h2>Nhật ký gói tin</h2><pre id="log">Chờ kết nối…</pre>
   </section>
   <script type="module">
     import { ToriProtocol } from "./protocol.js";
+    import { parseMapCatalog, parseMapScene, parseTileSet } from "./server-data.js";
     const $ = (id) => document.getElementById(id);
     let socket = null;
+    let protocol = null;
+    let mapCatalog = null;
+    let tileSet = null;
     const log = (message) => {
       const el = $("log");
-      const time = new Date().toLocaleTimeString();
-      el.textContent = `[${time}] ${message}\n` + el.textContent;
-      el.textContent = el.textContent.slice(0, 12000);
+      el.textContent = "[" + new Date().toLocaleTimeString() + "] " + message + "\\n" + el.textContent;
+      el.textContent = el.textContent.slice(0, 14000);
     };
-    const setStatus = (text, state = "") => {
-      $("status").textContent = text;
+    const setStatus = (value, state = "") => {
+      $("status").textContent = value;
       $("dot").className = "dot " + state;
     };
-    let protocol;
+    const showCatalog = (catalog) => {
+      $("mapCount").textContent = catalog.mapNames.length;
+      $("catalog").replaceChildren(...catalog.mapNames.map((name, index) => {
+        const item = document.createElement("span");
+        item.className = "chip";
+        item.textContent = index + ": " + name;
+        return item;
+      }));
+      log("Đã đọc catalog: " + catalog.mapNames.length + " map, " + catalog.npcs.length + " NPC mẫu, " + catalog.mobs.length + " quái mẫu.");
+    };
+    const showScene = (scene) => {
+      $("tileCount").textContent = scene.tiles.length;
+      $("mobCount").textContent = scene.mobs.length;
+      $("npcCount").textContent = scene.npcs.length;
+      $("mapMeta").textContent = "Kích thước " + scene.width + " × " + scene.height + " • tile " + scene.tileSize + "px • vị trí nhân vật " + scene.player.x + ", " + scene.player.y;
+      const grid = $("map");
+      grid.style.gridTemplateColumns = "repeat(" + scene.width + ", minmax(16px, 1fr))";
+      const fragment = document.createDocumentFragment();
+      scene.tiles.forEach((id, index) => {
+        const cell = document.createElement("span");
+        cell.className = "tile";
+        cell.title = "x=" + (index % scene.width) + ", y=" + Math.floor(index / scene.width) + ", tile=" + id;
+        cell.textContent = id;
+        fragment.append(cell);
+      });
+      grid.replaceChildren(fragment);
+      $("entities").textContent = JSON.stringify({
+        player: scene.player,
+        waypoints: scene.waypoints,
+        mobs: scene.mobs,
+        npcs: scene.npcs,
+        items: scene.items,
+        backgroundItems: scene.backgroundItems,
+        effects: scene.effects,
+        backgroundType: scene.backgroundType,
+        teleportType: scene.teleportType,
+        doubleMap: scene.doubleMap,
+        tileSetGroups: tileSet?.length ?? "chưa nhận"
+      }, null, 2);
+      log("Đã phân tích map template: " + scene.width + "×" + scene.height + ", " + scene.mobs.length + " quái, " + scene.npcs.length + " NPC.");
+    };
     const disconnect = () => {
       if (socket) socket.close();
       socket = null;
+      if (protocol) protocol.reset();
       setStatus("Đã ngắt kết nối");
     };
     $("disconnect").addEventListener("click", disconnect);
     $("connect").addEventListener("click", () => {
       disconnect();
       const url = $("url").value.trim();
-      if (!/^wss?:\/\//i.test(url)) {
+      if (!/^wss?:\\/\\//i.test(url)) {
         setStatus("Địa chỉ phải bắt đầu bằng ws:// hoặc wss://", "bad");
         return;
       }
       protocol = new ToriProtocol({
-        onPacket: (packet) => log(`Nhận command ${packet.command} • payload ${packet.payload.length} byte`),
+        onPacket: (packet) => {
+          log("Nhận command " + packet.command + " • payload " + packet.payload.length + " byte");
+          try {
+            if (packet.command === -28 && packet.payload[0] === 6) {
+              mapCatalog = parseMapCatalog(packet.payload);
+              showCatalog(mapCatalog);
+            } else if (packet.command === 10) {
+              showScene(parseMapScene(packet.payload));
+            } else if (packet.command === -82) {
+              tileSet = parseTileSet(packet.payload);
+              log("Đã đọc tile set: " + tileSet.length + " nhóm.");
+            }
+          } catch (error) {
+            log("Không phân tích được command " + packet.command + ": " + error.message);
+          }
+        },
         onKey: (ready, key, info) => {
-          log(ready ? `Bắt tay thành công • khóa ${key.length} byte • cổng máy chủ ${info?.port ?? "?"} • tài khoản ${info?.username ?? "?"}` : "Đã xóa trạng thái khóa");
-          if (ready) setStatus("Đã kết nối • bắt tay giao thức thành công", "ok");
+          if (ready) setStatus("Đã bắt tay giao thức • chờ dữ liệu game", "ok");
+          else if (key === null) log("Đã xóa trạng thái khóa");
+          if (ready) log("Handshake thành công • key " + key.length + " byte • server " + (info?.port ?? "?"));
         },
         onError: (error) => { log("LỖI: " + error.message); setStatus("Lỗi giao thức", "bad"); }
       });
@@ -75,22 +159,17 @@
         socket = new WebSocket(url);
         socket.binaryType = "arraybuffer";
         socket.addEventListener("open", () => {
-          setStatus("WebSocket đã mở • đang yêu cầu khóa", "ok");
-          log("WebSocket đã kết nối; gửi lệnh bắt tay -27.");
+          setStatus("WebSocket mở • đang bắt tay", "ok");
           protocol.requestKey((bytes) => socket.send(bytes));
         });
         socket.addEventListener("message", (event) => {
-          if (!(event.data instanceof ArrayBuffer)) {
-            log("Bỏ qua frame không phải binary");
-            return;
-          }
-          protocol.feed(new Uint8Array(event.data));
+          if (event.data instanceof ArrayBuffer) protocol.feed(new Uint8Array(event.data));
+          else log("Bỏ qua frame không phải binary");
         });
         socket.addEventListener("close", () => setStatus("Kết nối đã đóng", "bad"));
         socket.addEventListener("error", () => { setStatus("Không kết nối được gateway", "bad"); log("WebSocket error"); });
       } catch (error) {
-        setStatus("Không thể tạo kết nối", "bad");
-        log(error.message);
+        setStatus("Không thể tạo kết nối", "bad"); log(error.message);
       }
     });
     window.addEventListener("pagehide", disconnect);
