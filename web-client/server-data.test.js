@@ -1,7 +1,7 @@
 import test from "node:test";
 import { buildMovePayload } from "./bootstrap.js";
 import assert from "node:assert/strict";
-import { ToriReader, parseMapCatalog, parseMapScene, parseTileSet, parseBgTemplateLayer, parseBgTemplateImage, planBgImagePlacements, parseServerDialog } from "./server-data.js";
+import { ToriReader, parseMapCatalog, parseMapScene, parseTileSet, parseBgTemplateLayer, parseBgTemplateImage, planBgImagePlacements, parseServerDialog, parseSelfCharacterHeader } from "./server-data.js";
 
 function utf(value) {
   const bytes = [];
@@ -142,4 +142,24 @@ test("builds the original -7 movement payload with signed short coordinates", ()
   assert.deepEqual([...buildMovePayload({ type: 0, x: 180, y: 384 })], [0, 0, 180, 1, 128]);
   assert.deepEqual([...buildMovePayload({ type: 1, x: -1, y: -32768 })], [1, 255, 255, 128, 0]);
   assert.throws(() => buildMovePayload({ type: 0, x: 32768, y: 0 }), /signed 16-bit/);
+});
+
+
+test("parses the stable leading fields of the authenticated character packet", () => {
+  const utfBytes = utf("Kiet123");
+  const bytes = [
+    0, // Service.meLoadAll subcommand
+    ...i32(12345), 2, 1, ...i16(77), ...utfBytes,
+    0, 0, // pk and pk type
+    0, 0, 0, 0, 0, 0, 4, 176, // power = 1200L
+    ...i16(5), ...i16(6), 1, // buffs and class
+    2, ...i16(10), ...i16(11), // skills
+    99 // remaining bootstrap bytes are intentionally not decoded here
+  ];
+  assert.deepEqual(parseSelfCharacterHeader(Uint8Array.from(bytes)), {
+    subcommand: 0, charId: 12345, taskId: 2, gender: 1, head: 77,
+    name: "Kiet123", pk: 0, pkType: 0, power: 1200n,
+    hpBuff: 5, mpBuff: 6, classId: 1, skillIds: [10, 11]
+  });
+  assert.throws(() => parseSelfCharacterHeader(Uint8Array.from([1])), /subcommand 0/);
 });
