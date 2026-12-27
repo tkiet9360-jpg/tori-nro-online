@@ -95,8 +95,8 @@ test("parses command -24 map identity, zone and live entities", () => {
     0, // reserved entities
     1, 2, ...i16(420), ...i16(240), 5, ...i16(88), // NPC
     0, // items
-    1, ...i16(9), ...i16(48), ...i16(72), // background item
-    0, // effects
+    0, 1, ...i16(9), ...i16(48), ...i16(72), // short background-item count and item
+    0, 0, // short effect count
     6, 1, 0 // background type, teleport type, not double
   ];
   const map = parseMapInfo(Uint8Array.from(bytes));
