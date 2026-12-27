@@ -8,7 +8,6 @@ npm-debug.log
 .env
 .env.*
 !.env.example
-java-server/res
 java-server/target
 web-client
 docs
