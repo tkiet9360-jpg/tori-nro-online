@@ -27,3 +27,6 @@ The original game resource archive has not yet been installed into this director
 ## Protocol
 
 The recovered server is the original Java TCP game server. The separate Node.js WebSocket gateway is only a transport relay; it does not translate the proprietary game protocol into a browser client protocol.
+
+
+The CI workflow also stores the packaged runnable JAR as an Actions artifact named `tori-original-server`.
