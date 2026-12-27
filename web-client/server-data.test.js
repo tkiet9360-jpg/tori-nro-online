@@ -188,3 +188,35 @@ test("parses the stable leading fields of the authenticated character packet", (
   });
   assert.throws(() => parseSelfCharacterHeader(Uint8Array.from([1])), /subcommand 0/);
 });
+
+
+test("parses command -24 mob, owned item radius and effect metadata", () => {
+  const bytes = [
+    3, 1, 2, 4, 5, ...utf("Rừng đá"), 9,
+    ...i16(210), ...i16(390),
+    0, // waypoints
+    1, // mob
+    1, 0, 1, 0, 1, // disabled, dontMove, fire, ice, wind
+    7, 2, ...i32(1500), 8, ...i32(3000),
+    ...i16(480), ...i16(264), 3, 4, 1,
+    0, // reserved entities (confirmed as literal zero by Service.loadInfoMap)
+    0, // NPCs
+    1, // item maps
+    ...i16(21), ...i16(32), ...i16(120), ...i16(144),
+    ...i32(-2), ...i16(96), // owner -2 carries an extra radius
+    0, 0, // background items
+    0, 1, ...utf("spark"), ...utf("blue"), // one effect pair
+    6, 2, 1 // background type, teleport type, double map
+  ];
+  const map = parseMapInfo(Uint8Array.from(bytes));
+  assert.deepEqual(map.mobs, [{
+    disabled: true, dontMove: false, fire: true, ice: false, wind: true,
+    templateId: 7, system: 2, hp: 1500, level: 8, maxHp: 3000,
+    x: 480, y: 264, status: 3, bossLevel: 4, boss: true
+  }]);
+  assert.deepEqual(map.items, [{
+    id: 21, templateId: 32, x: 120, y: 144, ownerId: -2, radius: 96
+  }]);
+  assert.deepEqual(map.effects, [{ first: "spark", second: "blue" }]);
+  assert.equal(map.doubleMap, true);
+});
