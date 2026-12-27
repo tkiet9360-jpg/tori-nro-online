@@ -53,10 +53,11 @@ export class ToriProtocol {
       headerLength = 3;
       payloadLength = (this.buffer[1] << 8) | this.buffer[2];
     } else {
-      command = this.#decodeByte(this.buffer[0], cursor);
-      cursor = command.next;
+      const decodedCommand = this.#decodeByte(this.buffer[0], cursor);
+      cursor = decodedCommand.next;
+      command = signedByte(decodedCommand.value);
 
-      if (SPECIAL_LENGTH_COMMANDS.has(command.value)) {
+      if (SPECIAL_LENGTH_COMMANDS.has(command)) {
         headerLength = 4;
         if (this.buffer.length < headerLength) return false;
         const low = this.#decodeByte((this.buffer[1] + 128) & 255, cursor);
@@ -71,7 +72,6 @@ export class ToriProtocol {
         cursor = low.next;
         payloadLength = (high.value << 8) | low.value;
       }
-      command = command.value;
     }
 
     if (!Number.isSafeInteger(payloadLength) || payloadLength < 0 || payloadLength > 1024 * 1024) {
