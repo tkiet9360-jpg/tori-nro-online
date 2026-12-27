@@ -85,6 +85,11 @@ export function sendLogin(protocol, sendBytes, credentials) {
   protocol.send(-29, buildLoginPayload(credentials), sendBytes);
 }
 
+/** Request the server's post-login character-selection or in-game bootstrap. */
+export function sendCharacterSelectionRequest(protocol, sendBytes) {
+  protocol.send(-28, Uint8Array.of(13), sendBytes);
+}
+
 
 /**
  * Payload for server command -28, subcommand 2 (create character).
