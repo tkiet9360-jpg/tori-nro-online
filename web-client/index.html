@@ -64,7 +64,11 @@
         return;
       }
       protocol = new ToriProtocol({
-        onKey: (ready, key) => log(ready ? `Bắt tay thành công • khóa ${key.length} byte` : "Đã xóa trạng thái khóa"),
+        onPacket: (packet) => log(`Nhận command ${packet.command} • payload ${packet.payload.length} byte`),
+        onKey: (ready, key) => {
+          log(ready ? `Bắt tay thành công • khóa ${key.length} byte` : "Đã xóa trạng thái khóa");
+          if (ready) setStatus("Đã kết nối • bắt tay giao thức thành công", "ok");
+        },
         onError: (error) => { log("LỖI: " + error.message); setStatus("Lỗi giao thức", "bad"); }
       });
       try {
