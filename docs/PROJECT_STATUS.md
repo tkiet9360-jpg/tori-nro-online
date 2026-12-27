@@ -12,8 +12,9 @@ Last verified update: 2026-12-27
 - A separate user-supplied `SRC TORI.zip` was inspected and found to contain eight matching SQL dumps, 54 CREATE TABLE statements, and 93 INSERT statements. The dumps are not committed to GitHub. See `docs/DATABASE_SETUP.md`.
 - The source archive confirms `ae_game2.luyentap` is used by `LuyenTap.java`.
 - The resource archive was inventoried separately; inventory does not mean the resources are installed in the runtime directory.
-- Browser protocol diagnostic/handshake code exists in `web-client/`.
-- Browser protocol automated tests previously passed 5/5. These tests validate packet framing/handshake behavior only, not full gameplay.
+- Browser protocol bootstrap and server-data decoders exist in `web-client/`.
+- The browser decoder now handles the map catalog (`-28`, subcommand `6`), full map-scene packet (`10`), and tile type/index lookup packet (`-82`).
+- GitHub Actions run [#16](https://github.com/tkiet9360-jpg/tori-nro-online/actions/runs/52058272998) passed after the map-scene and tile-set decoder tests were added. This validates packet parsing fixtures, not a live server session or gameplay.
 
 ## Not yet completed or verified
 
@@ -23,7 +24,8 @@ Last verified update: 2026-12-27
 - The Java server has not been started against the imported database and complete resource tree.
 - The resource tree is not confirmed installed at `java-server/res/`.
 - The WebSocket gateway has not been verified against a running Java server.
-- The browser client is not yet a playable end-to-end game. Login, character creation/selection, original map and sprite rendering, movement, combat, inventory, and chat still require implementation and testing.
+- The browser client is not yet a playable end-to-end game. Login, character creation/selection, original map/sprite rendering, movement, combat, inventory, and chat still require implementation and live testing.
+- No deployed WebSocket gateway, running Java server, imported MySQL schemas, or confirmed `java-server/res/` installation is available. The map packets can now be decoded in tests, but there is not yet a live map session to render.
 
 ## Required completion order
 
