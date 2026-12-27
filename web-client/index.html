@@ -74,7 +74,8 @@
       <div class="stat"><b id="mobCount">0</b><small>Quái trong map</small></div>
       <div class="stat"><b id="npcCount">0</b><small>NPC trong map</small></div>
     </div>
-    <p class="muted" id="mapMeta">Chưa nhận dữ liệu bản đồ.</p>\n      <p class="muted" id="mapInfoStatus">Chưa nhận cập nhật map/zone.</p>
+    <p class="muted" id="mapMeta">Chưa nhận dữ liệu bản đồ.</p>
+      <p class="muted" id="mapInfoStatus">Chưa nhận cập nhật map/zone.</p>
     <div id="catalog" class="catalog"></div>
   </section>
   <section class="columns">
@@ -339,7 +340,7 @@
       }
     };
     const moveDirection = (direction) => {
-      if (!currentScene) return;
+      if (!loginAccepted || !socket || socket.readyState !== WebSocket.OPEN || !currentScene) return;
       const p = desiredPosition || currentScene.player;
       sendMoveTo(p.x + (direction === "right" ? moveStep : direction === "left" ? -moveStep : 0),
         p.y + (direction === "down" ? moveStep : direction === "up" ? -moveStep : 0));
@@ -381,7 +382,7 @@
     const heldKeys = new Set();
     window.addEventListener("keydown", (event) => {
       const direction = keyboardDirections.get(event.key);
-      if (!direction || !loginAccepted || !currentScene || event.repeat || event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
+      if (!direction || !loginAccepted || !socket || socket.readyState !== WebSocket.OPEN || !currentScene || event.repeat || event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
       event.preventDefault();
       heldKeys.add(event.key);
       startMoving(direction);
