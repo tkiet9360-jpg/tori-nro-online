@@ -361,24 +361,45 @@
       sendMoveTo((event.clientX - rect.left) * scaleX, (event.clientY - rect.top) * scaleY);
     });
     const disconnect = () => {
-      if (socket) socket.close();
+      const previousSocket = socket;
       socket = null;
+      if (previousSocket && previousSocket.readyState < WebSocket.CLOSING) previousSocket.close();
       if (protocol) protocol.reset();
       handshakeReady = false;
       clientInfoSent = false;
       loginAccepted = false;
       characterSelectReady = false;
+      createCharacterSent = false;
+      currentScene = null;
+      desiredPosition = null;
+      backgroundLayers = [];
+      requestedBgImages.clear();
+      stopMoving();
+      heldKeys.clear();
+      bgImageCache.clear();
+      for (const objectUrl of bgImageObjectUrls.values()) URL.revokeObjectURL(objectUrl);
+      bgImageObjectUrls.clear();
       $("requestCharacters").disabled = true;
       moveEnabled(false);
       $("moveStatus").textContent = "Chưa nhận dữ liệu nhân vật trong bản đồ.";
       $("characterStatus").textContent = "Chưa nhận trạng thái chọn nhân vật.";
       $("createCharacterPanel").hidden = true;
       $("createCharacterButton").disabled = true;
-      createCharacterSent = false;
       $("loginButton").disabled = true;
       $("loginPassword").value = "";
       $("sendClientInfo").disabled = true;
-      requestedBgImages.clear();
+      $("mapCount").textContent = "0";
+      $("tileCount").textContent = "0";
+      $("mobCount").textContent = "0";
+      $("npcCount").textContent = "0";
+      $("mapMeta").textContent = "Chưa nhận dữ liệu bản đồ.";
+      $("entities").textContent = "Chưa có dữ liệu.";
+      $("backgroundLayers").textContent = "Chưa nhận metadata ảnh nền.";
+      $("renderStatus").textContent = "Chờ dữ liệu map và ảnh tài nguyên.";
+      $("map").replaceChildren(Object.assign(document.createElement("span"), { className: "muted", textContent: "Đang chờ gói tin map template…" }));
+      const canvas = $("sceneCanvas");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
       setStatus("Đã ngắt kết nối");
     };
     const assetPreview = $("assetPreview");
@@ -493,6 +514,7 @@
             if (packet.command === -26) {
               const message = parseServerDialog(packet.payload);
               loginState.textContent = "Server thông báo: " + message;
+              if (!loginAccepted) $("loginButton").disabled = false;
               if (createCharacterSent) {
                 $("createCharacterStatus").textContent = "Server phản hồi: " + message;
                 createCharacterSent = false;
