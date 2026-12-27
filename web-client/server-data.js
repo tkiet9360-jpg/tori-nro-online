@@ -40,6 +40,14 @@ export class ToriReader {
     return value;
   }
 
+  readI64() {
+    this.require(8);
+    const view = new DataView(this.bytes.buffer, this.bytes.byteOffset + this.offset, 8);
+    const value = view.getBigInt64(0, false);
+    this.offset += 8;
+    return value;
+  }
+
   readModifiedUtf() {
     const length = this.readU16();
     this.require(length);
@@ -276,4 +284,33 @@ export function parseBgTemplateImage(payload) {
   reader.offset += byteLength;
   reader.assertDone();
   return { imageId, bytes };
+}
+
+
+/**
+ * Reads the stable leading fields of Service.meLoadAll(): command -30,
+ * subcommand 0. This identifies the authenticated player's own character
+ * without pretending to decode the rest of the large in-game bootstrap.
+ */
+export function parseSelfCharacterHeader(payload) {
+  const reader = new ToriReader(payload);
+  const subcommand = reader.readU8();
+  if (subcommand !== 0) throw new Error(`Expected TORI self-character subcommand 0, got ${subcommand}`);
+  const character = {
+    charId: reader.readI32(),
+    taskId: reader.readU8(),
+    gender: reader.readU8(),
+    head: reader.readI16(),
+    name: reader.readModifiedUtf(),
+    pk: reader.readU8(),
+    pkType: reader.readU8(),
+    power: reader.readI64(),
+    hpBuff: reader.readI16(),
+    mpBuff: reader.readI16(),
+    classId: reader.readU8()
+  };
+  const skillCount = reader.readU8();
+  if (skillCount > 100) throw new RangeError(`Unreasonable self-character skill count: ${skillCount}`);
+  character.skillIds = Array.from({ length: skillCount }, () => reader.readI16());
+  return character;
 }
