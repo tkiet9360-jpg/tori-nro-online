@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ToriReader, parseMapCatalog, parseMapScene, parseTileSet, parseBgTemplateLayer } from "./server-data.js";
+import { ToriReader, parseMapCatalog, parseMapScene, parseTileSet, parseBgTemplateLayer, planBgImagePlacements } from "./server-data.js";
 
 function utf(value) {
   const bytes = [];
@@ -106,4 +106,17 @@ test("parses original background image layer placements", () => {
     tiles: [{ x: 1, y: 3 }, { x: -1, y: 4 }]
   }]);
   assert.throws(() => parseBgTemplateLayer(Uint8Array.from([0, 1, 0])), /truncated/i);
+});
+
+test("expands original background layer tiles into ordered pixel placements", () => {
+  const layers = [
+    { imageId: 7, layer: 2, dx: -3, dy: 5, tiles: [{ x: 1, y: 2 }, { x: -1, y: 0 }] },
+    { imageId: 4, layer: 0, dx: 0, dy: -2, tiles: [{ x: 0, y: 1 }] }
+  ];
+  assert.deepEqual(planBgImagePlacements(layers), [
+    { imageId: 4, layer: 0, x: 0, y: 22, order: 1 },
+    { imageId: 7, layer: 2, x: 21, y: 53, order: 0 },
+    { imageId: 7, layer: 2, x: -27, y: 5, order: 0 }
+  ]);
+  assert.throws(() => planBgImagePlacements([], 0), /tile size/i);
 });
