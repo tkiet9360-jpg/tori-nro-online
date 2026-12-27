@@ -122,10 +122,26 @@ export class ToriProtocol {
       const delta = payload[i + 1];
       key[i] = i === 0 ? delta : (delta ^ key[i - 1]);
     }
+    const metadataOffset = 1 + length;
+    let serverInfo = null;
+    if (payload.length >= metadataOffset + 2) {
+      const view = new DataView(payload.buffer, payload.byteOffset, payload.byteLength);
+      const usernameLength = view.getUint16(metadataOffset, false);
+      const usernameStart = metadataOffset + 2;
+      const usernameEnd = usernameStart + usernameLength;
+      if (usernameEnd + 5 <= payload.length) {
+        const usernameBytes = payload.slice(usernameStart, usernameEnd);
+        const username = new TextDecoder().decode(usernameBytes);
+        const port = view.getInt32(usernameEnd, false);
+        const isConnect = payload[usernameEnd + 4] !== 0;
+        serverInfo = { username, port, isConnect };
+      }
+    }
     this.key = key;
+    this.serverInfo = serverInfo;
     this.readIndex = 0;
     this.writeIndex = 0;
-    this.onKey(true, key);
+    this.onKey(true, key, serverInfo);
   }
 
   send(command, payload, sendBytes) {
