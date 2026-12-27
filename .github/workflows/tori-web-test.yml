@@ -1,14 +1,16 @@
-name: TORI browser protocol tests
+name: TORI browser and gateway checks
 on:
   push:
     branches: [tori-foundation]
     paths:
       - 'web-client/**'
+      - 'server.js'
       - '.github/workflows/tori-web-test.yml'
   pull_request:
     branches: [tori-foundation]
     paths:
       - 'web-client/**'
+      - 'server.js'
       - '.github/workflows/tori-web-test.yml'
   workflow_dispatch:
 jobs:
@@ -19,6 +21,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Test original protocol framing
+      - name: Check gateway JavaScript syntax
+        run: node --check server.js
+      - name: Test browser protocol and server-data parsers
         working-directory: web-client
         run: npm test
