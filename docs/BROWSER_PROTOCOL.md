@@ -47,3 +47,9 @@ The new `web-client/bootstrap.js` module implements only the two verified payloa
 - Do not expose an account login form until the gateway is deployed behind HTTPS/WSS and the server/database are configured. The current gateway is a byte relay, not an authentication or account service.
 - Do not infer the correct `typeClient`, game version, zoom level, or resource-version compatibility from the browser platform. These must be matched to the server/client build before attempting real account login.
 - The original client renderer and its map/sprite animation pipeline are still absent from the supplied archive. Completing the bootstrap handshake is not equivalent to a playable browser client.
+
+## Browser-side server-data decoder
+
+`web-client/server-data.js` now implements a bounds-checked Java `DataInputStream` reader and parses the exact payload emitted by `Service.updateMap()` (command `-28`, subcommand `6`): map-name list, NPC templates and their nested menu strings, and mob templates. Java modified UTF-8 is decoded explicitly, including NUL and UTF-16 surrogate pairs. Truncated packets, malformed strings, unreasonable counts, and unexpected trailing bytes are rejected rather than silently producing partial game data.
+
+This packet contains only catalog/template metadata. It does **not** contain map tile geometry, collision images, NPC positions, or the live zone state; those are separate protocol/resource paths and remain to be implemented.
