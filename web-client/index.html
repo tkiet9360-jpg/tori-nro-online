@@ -60,6 +60,8 @@
     <section class="panel">
       <h2>Thực thể trong map</h2>
       <pre id="entities">Chưa có dữ liệu.</pre>
+        <h2 style="margin-top:16px">Lớp ảnh nền gốc (-31)</h2>
+        <pre id="backgroundLayers">Chưa nhận metadata ảnh nền.</pre>
     </section>
   </section>
   <section class="panel">
@@ -135,6 +137,7 @@
         tileSetGroups: tileSet?.length ?? "chưa nhận",
         originalBackgroundLayers: backgroundLayers
       }, null, 2);
+      $("backgroundLayers").textContent = JSON.stringify(backgroundLayers, null, 2);
       log("Đã phân tích map template: " + scene.width + "×" + scene.height + ", " + scene.mobs.length + " quái, " + scene.npcs.length + " NPC.");
     };
     const drawScene = (scene) => {
@@ -231,9 +234,7 @@
             } else if (packet.command === -31) {
               backgroundLayers = parseBgTemplateLayer(packet.payload);
               log("Đã đọc lớp ảnh nền gốc: " + backgroundLayers.length + " mục.");
-              if (socket && socket.readyState === WebSocket.OPEN) {
-                $("entities").textContent = JSON.stringify({ originalBackgroundLayers: backgroundLayers, tileSetGroups: tileSet?.length ?? "chưa nhận" }, null, 2);
-              }
+              $("backgroundLayers").textContent = JSON.stringify(backgroundLayers, null, 2);
             }
           } catch (error) {
             log("Không phân tích được command " + packet.command + ": " + error.message);
