@@ -94,7 +94,38 @@ public class Dragon {
 
     
 
-    public static void main(String[] args) {
+    /**
+     * Fail early with an actionable message when original game resources
+     * have not been extracted into java-server/res.
+     */
+    private static void validateResourceDirectories() {
+        String[] required = {
+            "res/imageCollision",
+            "res/x1/bg", "res/x1/bgItem", "res/x1/effect", "res/x1/img",
+            "res/x1/ImgSources", "res/x1/mob", "res/x1/ImgByName", "res/x1/icon",
+            "res/x2/bg", "res/x2/bgItem", "res/x2/effect", "res/x2/img",
+            "res/x2/ImgSources", "res/x2/mob", "res/x2/ImgByName", "res/x2/icon",
+            "res/x3/bg", "res/x3/bgItem", "res/x3/effect", "res/x3/img",
+            "res/x3/ImgSources", "res/x3/mob", "res/x3/ImgByName", "res/x3/icon",
+            "res/x4/bg", "res/x4/bgItem", "res/x4/effect", "res/x4/img",
+            "res/x4/ImgSources", "res/x4/mob", "res/x4/ImgByName", "res/x4/icon"
+        };
+        StringBuilder missing = new StringBuilder();
+        for (String path : required) {
+            File directory = new File(path);
+            if (!directory.isDirectory()) {
+                missing.append("\\n - ").append(path);
+            }
+        }
+        if (missing.length() > 0) {
+            throw new IllegalStateException(
+                "TORI resources are incomplete. Extract the original resource archive "
+                + "into java-server/ so these directories exist:" + missing
+            );
+        }
+    }
+
+    public static void main(String[] args) {\n\n        validateResourceDirectories();
 
         Util.gI().setDebug(false);
 
