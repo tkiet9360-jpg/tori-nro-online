@@ -1,0 +1,26 @@
+name: TORI Java server build
+on:
+  push:
+    branches: [tori-foundation]
+    paths:
+      - 'java-server/**'
+      - '.github/workflows/tori-java-build.yml'
+  pull_request:
+    branches: [tori-foundation]
+    paths:
+      - 'java-server/**'
+      - '.github/workflows/tori-java-build.yml'
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+          cache: maven
+      - name: Compile and package original server
+        working-directory: java-server
+        run: mvn -B -DskipTests package
