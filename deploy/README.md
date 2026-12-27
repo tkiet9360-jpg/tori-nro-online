@@ -6,7 +6,7 @@ This stack runs the original Java game server, MySQL, and the WebSocket-to-TCP g
 
 1. Install Docker Engine and Docker Compose on a computer or VPS (an iPhone alone cannot run these containers as a persistent server).
 2. Copy `.env.example` to `.env`.
-3. Set a strong `MYSQL_ROOT_PASSWORD`. Replace `CHANGE_THIS_TORI_DB_PASSWORD` in both `.env` and `deploy/mysql/init/01-schemas.sql` with the exact same private password. Keep `.env` private.
+3. Set a strong `MYSQL_ROOT_PASSWORD` and a private alphanumeric `DB_PASSWORD` in `.env`. The current `deploy/mysql/init/01-create-schemas.sh` reads `DB_PASSWORD` from the environment and creates the eight schemas and application account automatically. Keep `.env` private.
 4. Verify the committed resource tree is present under `java-server/res/`; do not upload or extract the resource ZIP again unless a required folder is actually missing.
 5. Import the eight original SQL dumps into the matching schemas before expecting accounts/game data to work. The dumps are private and are intentionally not committed to this public repository. See `../docs/DATABASE_SETUP.md`.
 6. Start the stack: `docker compose up -d --build`.
