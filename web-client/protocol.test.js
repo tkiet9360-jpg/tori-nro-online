@@ -29,7 +29,19 @@ function xorFrame(command, payload, { special = false, cursor = 0 } = {}) {
 function handshakeFrame() {
   const key = [...KEY];
   const delta = key.map((value, i) => i === 0 ? value : value ^ key[i - 1]);
-  const payload = new Uint8Array([key.length, ...delta, 0, 0]);
+  const username = new TextEncoder().encode("username");
+  const payload = new Uint8Array(1 + key.length + 2 + username.length + 4 + 1);
+  let offset = 0;
+  payload[offset++] = key.length;
+  payload.set(delta, offset);
+  offset += delta.length;
+  payload[offset++] = 0;
+  payload[offset++] = username.length;
+  payload.set(username, offset);
+  offset += username.length;
+  new DataView(payload.buffer).setInt32(offset, 14445, false);
+  offset += 4;
+  payload[offset] = 0;
   return new Uint8Array([0xe5, payload.length >>> 8, payload.length & 255, ...payload]);
 }
 
@@ -42,7 +54,8 @@ test("requests the original server key using command -27", () => {
 
 test("decodes the key handshake even when fragmented", () => {
   let keyReady = false;
-  const protocol = new ToriProtocol({ onKey: (ready) => { keyReady = ready; } });
+  let serverInfo = null;
+  const protocol = new ToriProtocol({ onKey: (ready, key, info) => { keyReady = ready; serverInfo = info; } });
   const frame = handshakeFrame();
   protocol.feed(frame.slice(0, 1));
   protocol.feed(frame.slice(1, 3));
@@ -50,6 +63,7 @@ test("decodes the key handshake even when fragmented", () => {
   protocol.feed(frame.slice(3));
   assert.equal(keyReady, true);
   assert.deepEqual([...protocol.key], [...KEY]);
+  assert.deepEqual(serverInfo, { username: "username", port: 14445, isConnect: false });
 });
 
 test("decodes multiple ordinary packets with a continuous read cursor", () => {
