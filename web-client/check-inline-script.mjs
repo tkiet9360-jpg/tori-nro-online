@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 
 const html = await readFile(new URL("./index.html", import.meta.url), "utf8");
-const match = html.match(/<script\\s+type=["']module["']\\s*>([\\s\\S]*?)<\\/script>/i);
+const match = html.match(/<script\s+type=["']module["']\s*>([\s\S]*?)<\/script>/i);
 if (!match) {
   throw new Error("Could not find the browser module script in index.html");
 }
