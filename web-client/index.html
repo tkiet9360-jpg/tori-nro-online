@@ -136,7 +136,8 @@
     };
     const assetPreview = $("assetPreview");
     $("loadAsset").addEventListener("click", () => {
-      const relative = $("assetPath").value.trim().replace(/^\\/+/, "");
+      let relative = $("assetPath").value.trim();
+      while (relative.startsWith("/")) relative = relative.slice(1);
       if (!relative || relative.split("/").some(part => !part || part === "." || part === "..") || relative.includes("\\")) {
         $("assetStatus").textContent = "Đường dẫn không hợp lệ. Hãy nhập đường dẫn tương đối bên trong res/.";
         assetPreview.hidden = true;
