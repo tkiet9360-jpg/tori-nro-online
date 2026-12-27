@@ -52,6 +52,7 @@
     <p id="loginStatus" class="muted">Chờ bắt tay và gửi thông tin Client hợp lệ.</p>
     <button id="requestCharacters" class="secondary" disabled>Yêu cầu chọn nhân vật</button>
     <p id="characterStatus" class="muted">Chưa nhận trạng thái chọn nhân vật.</p>
+    <div id="selfCharacterPanel" class="stat" hidden style="margin-top:10px"><b id="selfCharacterName">—</b><small id="selfCharacterDetails">Chưa nhận dữ liệu nhân vật.</small></div>
     <div id="createCharacterPanel" hidden style="margin-top:14px;padding-top:12px;border-top:1px solid #344256">
       <h2>Tạo nhân vật mới</h2>
       <p class="muted">Server gốc chấp nhận tên 5–10 chữ/số. Giới tính: 0, 1 hoặc 2; kiểu tóc là mã byte lấy từ Client gốc.</p>
@@ -120,7 +121,7 @@
   <script type="module">
     import { ToriProtocol } from "./protocol.js";
     import { sendClientInfo, sendLogin, sendCreateCharacter, sendMove, sendCharacterSelectionRequest } from "./bootstrap.js";
-    import { parseMapCatalog, parseMapScene, parseTileSet, parseBgTemplateLayer, parseBgTemplateImage, planBgImagePlacements, parseServerDialog } from "./server-data.js";
+    import { parseMapCatalog, parseMapScene, parseTileSet, parseBgTemplateLayer, parseBgTemplateImage, planBgImagePlacements, parseServerDialog, parseSelfCharacterHeader } from "./server-data.js";
     const $ = (id) => document.getElementById(id);
     // The page may be hosted on GitHub Pages while assets are served by the
     // separate gateway. Derive the HTTP origin from the configured WS endpoint.
@@ -384,6 +385,9 @@
       $("moveStatus").textContent = "Chưa nhận dữ liệu nhân vật trong bản đồ.";
       $("characterStatus").textContent = "Chưa nhận trạng thái chọn nhân vật.";
       $("createCharacterPanel").hidden = true;
+      $("selfCharacterPanel").hidden = true;
+      $("selfCharacterName").textContent = "—";
+      $("selfCharacterDetails").textContent = "Chưa nhận dữ liệu nhân vật.";
       $("createCharacterButton").disabled = true;
       $("loginButton").disabled = true;
       $("loginPassword").value = "";
@@ -534,10 +538,22 @@
               requestCharacterSelection();
             } else if (packet.command === 2 && loginAccepted) {
               characterSelectReady = true;
-              $("characterStatus").textContent = "Server đã mở bước chọn/tạo nhân vật.";
+              $("characterStatus").textContent = "Tài khoản chưa có nhân vật. Server đã mở bước tạo nhân vật.";
               $("createCharacterPanel").hidden = false;
+              $("selfCharacterPanel").hidden = true;
               $("createCharacterButton").disabled = false;
-              log("Đã nhận command 2: initSelectChar.");
+              log("Đã nhận command 2: initSelectChar (tài khoản chưa có nhân vật).");
+            } else if (packet.command === -30 && packet.payload[0] === 0 && loginAccepted) {
+              const character = parseSelfCharacterHeader(packet.payload);
+              characterSelectReady = false;
+              $("createCharacterPanel").hidden = true;
+              $("selfCharacterPanel").hidden = false;
+              $("selfCharacterName").textContent = character.name;
+              $("selfCharacterDetails").textContent = "Đã nhận nhân vật từ server • ID " + character.charId +
+                " • Hệ " + character.gender + " • Sức mạnh " + character.power.toString() +
+                " • " + character.skillIds.length + " kỹ năng";
+              $("characterStatus").textContent = "Server đã tải nhân vật hiện có. Đang chờ dữ liệu bản đồ và trạng thái trong game.";
+              log("Nhận gói -30/0: nhân vật " + character.name + " • ID " + character.charId + " • power " + character.power.toString());
             } else if (packet.command === -28 && packet.payload[0] === 6) {
               mapCatalog = parseMapCatalog(packet.payload);
               showCatalog(mapCatalog);
