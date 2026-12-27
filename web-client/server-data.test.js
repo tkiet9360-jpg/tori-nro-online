@@ -25,6 +25,7 @@ test("reads Java modified UTF including NUL and supplementary characters", () =>
 
 test("parses the exact updateMap payload layout", () => {
   const bytes = [
+    6, // command -28 subcommand
     7, // map version
     2, ...utf("Địa Cầu"), ...utf("Namek"),
     1, // NPC templates
@@ -46,8 +47,12 @@ test("parses the exact updateMap payload layout", () => {
 });
 
 test("rejects truncated and trailing map catalog bytes", () => {
-  assert.throws(() => parseMapCatalog(Uint8Array.from([1, 1, 0])), /truncated/i);
-  assert.throws(() => parseMapCatalog(Uint8Array.from([1, 0, 0, 0, 99])), /trailing/i);
+  assert.throws(() => parseMapCatalog(Uint8Array.from([6, 1, 1, 0])), /truncated/i);
+  assert.throws(() => parseMapCatalog(Uint8Array.from([6, 1, 0, 0, 99])), /trailing/i);
+});
+
+test("rejects an unexpected map-catalog subcommand", () => {
+  assert.throws(() => parseMapCatalog(Uint8Array.from([5, 1, 0, 0])), /subcommand 6/);
 });
 
 test("rejects malformed modified UTF", () => {
