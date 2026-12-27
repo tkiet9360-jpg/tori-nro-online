@@ -240,3 +240,16 @@ export function parseBgTemplateLayer(payload) {
   reader.assertDone();
   return layers;
 }
+
+
+/** Expands global -31 background metadata into world-pixel image placements. */
+export function planBgImagePlacements(layers, tileSize = 24) {
+  if (!Number.isInteger(tileSize) || tileSize <= 0) throw new RangeError("Invalid background tile size");
+  return layers.flatMap((entry, order) => entry.tiles.map((tile) => ({
+    imageId: entry.imageId,
+    layer: entry.layer,
+    x: tile.x * tileSize + entry.dx,
+    y: tile.y * tileSize + entry.dy,
+    order
+  }))).sort((a, b) => a.layer - b.layer || a.order - b.order);
+}
