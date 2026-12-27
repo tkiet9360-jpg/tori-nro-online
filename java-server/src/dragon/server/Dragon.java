@@ -114,7 +114,7 @@ public class Dragon {
         for (String path : required) {
             File directory = new File(path);
             if (!directory.isDirectory()) {
-                missing.append("\\n - ").append(path);
+                missing.append("\n - ").append(path);
             }
         }
         if (missing.length() > 0) {
@@ -125,7 +125,9 @@ public class Dragon {
         }
     }
 
-    public static void main(String[] args) {\n\n        validateResourceDirectories();
+    public static void main(String[] args) {
+
+        validateResourceDirectories();
 
         Util.gI().setDebug(false);
 
