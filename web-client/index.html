@@ -81,7 +81,7 @@
   </section>
   <script type="module">
     import { ToriProtocol } from "./protocol.js";
-    import { parseMapCatalog, parseMapScene, parseTileSet, parseBgTemplateLayer, planBgImagePlacements } from "./server-data.js";
+    import { parseMapCatalog, parseMapScene, parseTileSet, parseBgTemplateLayer, parseBgTemplateImage, planBgImagePlacements } from "./server-data.js";
     const $ = (id) => document.getElementById(id);
     let socket = null;
     let protocol = null;
@@ -143,6 +143,8 @@
     };
     let currentScene = null;
     const bgImageCache = new Map();
+    const bgImageObjectUrls = new Map();
+    const requestedBgImages = new Set();
     const loadBgImage = (imageId) => {
       if (!bgImageCache.has(imageId)) {
         const image = new Image();
@@ -205,6 +207,7 @@
       if (socket) socket.close();
       socket = null;
       if (protocol) protocol.reset();
+      requestedBgImages.clear();
       setStatus("Đã ngắt kết nối");
     };
     const assetPreview = $("assetPreview");
@@ -254,6 +257,38 @@
               log("Đã đọc lớp ảnh nền gốc: " + backgroundLayers.length + " mục.");
               $("backgroundLayers").textContent = JSON.stringify(backgroundLayers, null, 2);
               if (currentScene) drawScene(currentScene);
+
+              // Ask the original server for each distinct background image.
+              for (const imageId of new Set(backgroundLayers.map((entry) => entry.imageId))) {
+                if (requestedBgImages.has(imageId)) continue;
+                requestedBgImages.add(imageId);
+                const request = Uint8Array.of((imageId >> 8) & 255, imageId & 255);
+                try {
+                  protocol.send(-32, request, (bytes) => {
+                    if (socket && socket.readyState === WebSocket.OPEN) socket.send(bytes);
+                  });
+                } catch (error) {
+                  requestedBgImages.delete(imageId);
+                  log("Không yêu cầu được ảnh nền " + imageId + ": " + error.message);
+                }
+              }
+            } else if (packet.command === -32) {
+              const asset = parseBgTemplateImage(packet.payload);
+              const previousUrl = bgImageObjectUrls.get(asset.imageId);
+              if (previousUrl) URL.revokeObjectURL(previousUrl);
+              const objectUrl = URL.createObjectURL(new Blob([asset.bytes], { type: "image/png" }));
+              const image = new Image();
+              image.onload = () => {
+                bgImageObjectUrls.set(asset.imageId, objectUrl);
+                bgImageCache.set(asset.imageId, image);
+                log("Đã nhận ảnh nền gốc #" + asset.imageId + " (" + asset.bytes.length + " byte).");
+                if (currentScene) drawScene(currentScene);
+              };
+              image.onerror = () => {
+                URL.revokeObjectURL(objectUrl);
+                log("Ảnh nền gốc #" + asset.imageId + " không giải mã được.");
+              };
+              image.src = objectUrl;
             }
           } catch (error) {
             log("Không phân tích được command " + packet.command + ": " + error.message);
