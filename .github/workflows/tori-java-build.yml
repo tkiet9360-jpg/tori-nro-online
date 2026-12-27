@@ -24,3 +24,9 @@ jobs:
       - name: Compile and package original server
         working-directory: java-server
         run: mvn -B -DskipTests package
+      - name: Upload runnable server JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: tori-original-server
+          path: java-server/target/tori-original-server-1.0.0-SNAPSHOT.jar
+          if-no-files-found: error
