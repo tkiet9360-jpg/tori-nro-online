@@ -185,7 +185,19 @@ public class Dragon {
 
         Server.gI().initMabu();
 
-        Server.start(14445);
+        int gamePort = 14445;
+        String configuredPort = System.getenv("GAME_PORT");
+        if (configuredPort != null && !configuredPort.trim().isEmpty()) {
+            try {
+                gamePort = Integer.parseInt(configuredPort.trim());
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("GAME_PORT must be a valid TCP port", e);
+            }
+        }
+        if (gamePort < 1 || gamePort > 65535) {
+            throw new IllegalArgumentException("GAME_PORT must be between 1 and 65535");
+        }
+        Server.start(gamePort);
 
     }
 
