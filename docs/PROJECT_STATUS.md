@@ -17,6 +17,8 @@ Last verified update: 2026-12-27
 - Added a CI syntax check for the inline browser module. It exposed and fixed an incorrectly escaped WebSocket URL regex that prevented the browser module from parsing. Full gateway tests, browser protocol/data tests, inline module syntax check, and Docker image build passed in workflow run #66 on commit `5caf317928bc0bca53c1382d5b094a44ea85eb27`.
 - Disconnect/reconnect now clears stale map/player/background state, stops held movement input, revokes temporary image URLs, and allows retry after a server login dialog. WebSocket callbacks are bound to their own connection so late events from an old socket cannot mutate a newer session. Workflow run #68 passed all gateway/browser checks and the Docker image build on commit `e5282f5eb066645fa0c9b49ea4b2b99a5fe4d3ce`.
 
+- GitHub Pages browser diagnostic deployment run #21 (run attempt 4) completed successfully on `tori-foundation` at commit `e5282f5eb066645fa0c9b49ea4b2b99a5fe4d3ce`. This publishes only the static diagnostic page; it does not deploy or start MySQL, the Java server, or the WebSocket gateway.
+
 ## Not yet completed or verified
 
 - The eight SQL dumps have not been imported into a live MySQL instance.
