@@ -131,10 +131,16 @@
         const endpoint = new URL(raw);
         if (endpoint.protocol !== "ws:" && endpoint.protocol !== "wss:") return "";
         endpoint.protocol = endpoint.protocol === "wss:" ? "https:" : "http:";
-        endpoint.pathname = endpoint.pathname.replace(/\\/game\\/?$/, "") || "/";
+        while (endpoint.pathname.length > 1 && endpoint.pathname.endsWith("/")) {
+          endpoint.pathname = endpoint.pathname.slice(0, -1);
+        }
+        if (endpoint.pathname.endsWith("/game")) {
+          endpoint.pathname = endpoint.pathname.slice(0, -5) || "/";
+        }
         endpoint.search = "";
         endpoint.hash = "";
-        return endpoint.toString().replace(/\\/$/, "");
+        const base = endpoint.toString();
+        return base.endsWith("/") ? base.slice(0, -1) : base;
       } catch {
         return "";
       }
