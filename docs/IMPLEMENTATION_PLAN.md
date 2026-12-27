@@ -5,14 +5,15 @@
 - [x] Inspect Java server source archive.
 - [x] Identify the server entry point and TCP port.
 - [x] Confirm the eight database names against the supplied SQL dump names.
-- [ ] Inspect the complete resource/client ZIP directory listing.
+- [x] Inspect the `imageCollision.zip` filename listing and confirm the Java loader's numeric PNG naming convention (161 PNGs listed).
+- [ ] Inspect the complete `x1.zip`–`x4.zip` and original client ZIP directory listings.
 - [ ] Identify the original client entry point, protocol implementation, image/audio resources, and build configuration.
 - [ ] Build the unmodified Java server locally and record all missing dependencies or runtime errors.
 
 ## Phase 2 — make the original server configurable
 
-- [ ] Replace hard-coded MySQL host/user/password values with environment variables.
-- [ ] Keep all eight schema names configurable or explicitly mapped.
+- [x] Replace hard-coded MySQL host/user/password values with environment variables.
+- [x] Keep all eight schema names explicitly mapped in the Java connection layer and database setup guide.
 - [ ] Verify SQL import into a compatible MySQL version.
 - [ ] Run server startup and verify port 14445 is listening.
 - [ ] Add safe health and startup diagnostics without exposing secrets.
