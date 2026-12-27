@@ -14,6 +14,7 @@ services:
     volumes:
       - tori_mysql_data:/var/lib/mysql
       - ./deploy/mysql/init:/docker-entrypoint-initdb.d:ro
+      - ./deploy/mysql/dumps:/opt/tori-sql:ro
     ports:
       - "127.0.0.1:3306:3306"
     healthcheck:
