@@ -110,3 +110,23 @@ export function buildCreateCharacterPayload({ name, gender, hair }) {
 export function sendCreateCharacter(protocol, sendBytes, character) {
   protocol.send(-28, buildCreateCharacterPayload(character), sendBytes);
 }
+
+/**
+ * Payload for Controller.messageNotMap() command -7:
+ * movement type byte, target X short, target Y short.
+ * The original server reads Y optionally, but this client sends both coordinates.
+ */
+export function buildMovePayload({ type = 0, x, y }) {
+  for (const [name, value] of [["type", type], ["x", x], ["y", y]]) {
+    if (!Number.isInteger(value)) throw new TypeError(name + " must be an integer");
+  }
+  if (type < 0 || type > 255) throw new RangeError("type must be an unsigned byte");
+  for (const [name, value] of [["x", x], ["y", y]]) {
+    if (value < -32768 || value > 32767) throw new RangeError(name + " must fit a signed 16-bit coordinate");
+  }
+  return Uint8Array.of(type, (x >> 8) & 255, x & 255, (y >> 8) & 255, y & 255);
+}
+
+export function sendMove(protocol, sendBytes, position) {
+  protocol.send(-7, buildMovePayload(position), sendBytes);
+}
