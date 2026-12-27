@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ToriReader, parseMapCatalog } from "./server-data.js";
+import { ToriReader, parseMapCatalog, parseMapScene, parseTileSet } from "./server-data.js";
 
 function utf(value) {
   const bytes = [];
@@ -58,4 +58,39 @@ test("rejects an unexpected map-catalog subcommand", () => {
 test("rejects malformed modified UTF", () => {
   const reader = new ToriReader(Uint8Array.from([0, 1, 0]));
   assert.throws(() => reader.readModifiedUtf(), /NUL byte/);
+});
+
+test("parses the original map scene packet including mobs and NPCs", () => {
+  const bytes = [
+    1, 1, 9, // 1x1 map and tile
+    ...i16(120), ...i16(240),
+    1, ...i16(1), ...i16(2), ...i16(30), ...i16(40), 1, 0, ...utf("Cổng"),
+    1, // mob count
+    0, 0, 0, 0, 0, 2, 1, ...i32(500), 3, ...i32(900), ...i16(300), ...i16(240), 1, 0, 0,
+    0, // reserved entity count
+    1, 1, ...i16(400), ...i16(240), 2, ...i16(77), // NPC
+    0, // items
+    0, 0, // background items
+    0, 0, // effects
+    4, 2, 0 // bg type, teleport type, not double
+  ];
+  const scene = parseMapScene(Uint8Array.from(bytes));
+  assert.equal(scene.width, 1);
+  assert.deepEqual(scene.tiles, [9]);
+  assert.deepEqual(scene.player, { x: 120, y: 240 });
+  assert.equal(scene.waypoints[0].name, "Cổng");
+  assert.equal(scene.mobs[0].maxHp, 900);
+  assert.equal(scene.npcs[0].templateId, 2);
+  assert.equal(scene.backgroundType, 4);
+  assert.equal(scene.doubleMap, false);
+});
+
+test("parses tile collision/type lookup tables", () => {
+  const bytes = [1, 1, ...i32(4096), 3, 0, 2, 255];
+  assert.deepEqual(parseTileSet(Uint8Array.from(bytes)), [[{ type: 4096, indices: [0, 2, 255] }]]);
+});
+
+test("rejects truncated map scene and tile-set packets", () => {
+  assert.throws(() => parseMapScene(Uint8Array.from([1, 1, 0])), /truncated/i);
+  assert.throws(() => parseTileSet(Uint8Array.from([1, 1, 0])), /truncated/i);
 });
