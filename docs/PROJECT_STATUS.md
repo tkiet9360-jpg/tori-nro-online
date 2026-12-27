@@ -12,7 +12,7 @@ Last verified update: 2026-12-27
 - The eight SQL dumps were inspected in the separate `SRC TORI.zip` archive: 54 CREATE TABLE statements and 93 INSERT statements across eight schemas. The dumps are not committed to GitHub and have not been imported into a live database.
 - The Java source declares eight schemas: `ae_data`, `ae_game`, `ae_player`, `ae_rank`, `ae_lucky`, `ae_option`, `ae_effect`, and `ae_game2`.
 - Browser protocol bootstrap and server-data decoders exist in `web-client/`; tests cover selected packet parsing, including map catalog, map scene, and tile lookup packets.
-- Browser movement controls now support touch-and-hold D-pad, keyboard arrows/WASD, and tap-to-move; movement targets are advanced locally between server scene updates. GitHub Actions browser/gateway checks passed on commit `1d549903af4e1f366811119e6280507c62559b58`.
+- Browser movement controls support touch-and-hold D-pad, keyboard arrows/WASD, and tap-to-move. The local player marker follows the predicted target, constrained to map pixel bounds; server movement uses verified `-7` packets. Regression tests cover create-character payload encoding and validation. Latest automated result for these exact commits is pending.
 
 ## Not yet completed or verified
 
