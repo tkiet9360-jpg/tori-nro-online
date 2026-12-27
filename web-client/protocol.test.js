@@ -69,11 +69,17 @@ test("decodes multiple ordinary packets with a continuous read cursor", () => {
 
 test("decodes legacy three-byte server packet lengths", () => {
   const packets = [];
-  const protocol = new ToriProtocol({ onPacket: (packet) => packets.push(packet) });
+  const errors = [];
+  const protocol = new ToriProtocol({
+    onPacket: (packet) => packets.push(packet),
+    onError: (error) => errors.push(error.message)
+  });
   protocol.feed(handshakeFrame());
   const payload = Uint8Array.from({ length: 260 }, (_, i) => i & 255);
   const frame = xorFrame(-32, payload, { special: true });
   protocol.feed(frame.bytes);
+  assert.deepEqual(errors, []);
+  assert.equal(packets.length, 2, `Expected handshake and special packet; errors: ${errors.join(", ")}`);
   assert.equal(packets[1].command, -32);
   assert.deepEqual(packets[1].payload, payload);
 });
