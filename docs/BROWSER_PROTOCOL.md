@@ -53,3 +53,14 @@ The new `web-client/bootstrap.js` module implements only the two verified payloa
 `web-client/server-data.js` now implements a bounds-checked Java `DataInputStream` reader and parses the full payload emitted by `Service.updateMap()` (command `-28`, subcommand `6` included): map-name list, NPC templates and their nested menu strings, and mob templates. Java modified UTF-8 is decoded explicitly, including NUL and UTF-16 surrogate pairs. Truncated packets, malformed strings, unreasonable counts, and unexpected trailing bytes are rejected rather than silently producing partial game data.
 
 This packet contains only catalog/template metadata. It does **not** contain map tile geometry, collision images, NPC positions, or the live zone state; those are separate protocol/resource paths and remain to be implemented.
+
+
+## Browser map packets decoded
+
+The browser-side `server-data.js` parser now includes:
+
+- `parseMapCatalog(payload)` for command `-28`, subcommand `6` (map names and NPC/mob templates).
+- `parseMapScene(payload)` for command `10` (tile grid, player coordinates, waypoints, mobs, NPCs, items, background items/effects, background type, teleport type, and double-map flag).
+- `parseTileSet(payload)` for command `-82` (tile collision/type lookup groups).
+
+These parsers are covered by Node tests in `server-data.test.js`. They do not provide the image atlas decoding, sprite drawing, account login UI, or live multiplayer session by themselves. A real database-backed Java server and installed original resources are still required for an end-to-end playable game.
