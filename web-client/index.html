@@ -507,8 +507,10 @@
         setStatus("Địa chỉ phải bắt đầu bằng ws:// hoặc wss://", "bad");
         return;
       }
-      protocol = new ToriProtocol({
+      let connection = null;
+      const connectionProtocol = new ToriProtocol({
         onPacket: (packet) => {
+          if (socket !== connection || protocol !== connectionProtocol) return;
           log("Nhận command " + packet.command + " • payload " + packet.payload.length + " byte");
           try {
             if (packet.command === -26) {
@@ -553,7 +555,7 @@
                 const request = Uint8Array.of((imageId >> 8) & 255, imageId & 255);
                 try {
                   protocol.send(-32, request, (bytes) => {
-                    if (socket && socket.readyState === WebSocket.OPEN) socket.send(bytes);
+                    if (connection && connection.readyState === WebSocket.OPEN) connection.send(bytes);
                   });
                 } catch (error) {
                   requestedBgImages.delete(imageId);
@@ -583,27 +585,32 @@
           }
         },
         onKey: (ready, key, info) => {
+          if (socket !== connection || protocol !== connectionProtocol) return;
           handshakeReady = ready;
           $("sendClientInfo").disabled = !ready || clientInfoSent;
           if (ready) setStatus("Đã bắt tay giao thức • chờ thông tin client", "ok");
           else if (key === null) log("Đã xóa trạng thái khóa");
           if (ready) log("Handshake thành công • key " + key.length + " byte • server " + (info?.port ?? "?"));
         },
-        onError: (error) => { log("LỖI: " + error.message); setStatus("Lỗi giao thức", "bad"); }
+        onError: (error) => { if (socket !== connection || protocol !== connectionProtocol) return; log("LỖI: " + error.message); setStatus("Lỗi giao thức", "bad"); }
       });
+      protocol = connectionProtocol;
       try {
-        socket = new WebSocket(url);
-        socket.binaryType = "arraybuffer";
-        socket.addEventListener("open", () => {
+        connection = new WebSocket(url);
+        socket = connection;
+        connection.binaryType = "arraybuffer";
+        connection.addEventListener("open", () => {
+          if (socket !== connection) return;
           setStatus("WebSocket mở • đang bắt tay", "ok");
-          protocol.requestKey((bytes) => socket.send(bytes));
+          connectionProtocol.requestKey((bytes) => connection.send(bytes));
         });
-        socket.addEventListener("message", (event) => {
-          if (event.data instanceof ArrayBuffer) protocol.feed(new Uint8Array(event.data));
+        connection.addEventListener("message", (event) => {
+          if (socket !== connection) return;
+          if (event.data instanceof ArrayBuffer) connectionProtocol.feed(new Uint8Array(event.data));
           else log("Bỏ qua frame không phải binary");
         });
-        socket.addEventListener("close", () => setStatus("Kết nối đã đóng", "bad"));
-        socket.addEventListener("error", () => { setStatus("Không kết nối được gateway", "bad"); log("WebSocket error"); });
+        connection.addEventListener("close", () => { if (socket === connection) setStatus("Kết nối đã đóng", "bad"); });
+        connection.addEventListener("error", () => { if (socket === connection) { setStatus("Không kết nối được gateway", "bad"); log("WebSocket error"); } });
       } catch (error) {
         setStatus("Không thể tạo kết nối", "bad"); log(error.message);
       }
