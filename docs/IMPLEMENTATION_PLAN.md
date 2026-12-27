@@ -22,7 +22,8 @@
 
 - [x] Keep a binary WebSocket-to-TCP gateway as a transport layer.
 - [ ] Verify gateway-to-server packet forwarding with a protocol test client.
-- [ ] Inspect the original client protocol and implement a browser-compatible transport.
+- [x] Inspect the Java server login and character packet handlers; document verified command layouts in `docs/LOGIN_CHARACTER_FLOW.md`.
+- [ ] Recover exact original client type/version and resource compatibility before attempting browser login.
 - [ ] Port rendering, maps, sprites, animation, UI, controls, login, and gameplay from original assets and protocol.
 - [ ] Test on iPhone Safari and desktop browsers.
 
