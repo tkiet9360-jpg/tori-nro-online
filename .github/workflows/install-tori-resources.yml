@@ -1,0 +1,61 @@
+name: Install TORI resource pack
+
+on:
+  workflow_dispatch:
+    inputs:
+      resource_zip_url:
+        description: "Direct public GitHub Release download URL for the original TORI ZIP"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tori-resource-install
+  cancel-in-progress: false
+
+jobs:
+  install-resources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout only tori-foundation
+        uses: actions/checkout@v4
+        with:
+          ref: tori-foundation
+          fetch-depth: 0
+
+      - name: Validate download URL
+        env:
+          RESOURCE_URL: ${{ inputs.resource_zip_url }}
+        run: |
+          python - <<'PY'
+          import os
+          from urllib.parse import urlparse
+          u = urlparse(os.environ["RESOURCE_URL"])
+          if u.scheme != "https" or u.hostname not in {"github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com"}:
+              raise SystemExit("Use a direct HTTPS GitHub Release asset URL.")
+          PY
+
+      - name: Download original ZIP
+        env:
+          RESOURCE_URL: ${{ inputs.resource_zip_url }}
+        run: |
+          curl --fail --location --retry 3 --retry-delay 5 "$RESOURCE_URL" -o /tmp/tori-original.zip
+          unzip -tq /tmp/tori-original.zip
+
+      - name: Install and verify all original resources
+        run: |
+          python tools/install_tori_resources.py /tmp/tori-original.zip
+          test "$(find java-server/res -type f -iname '*.png' | wc -l)" -ge 50000
+          echo "PNG count: $(find java-server/res -type f -iname '*.png' | wc -l)"
+          du -sh java-server/res
+
+      - name: Commit resources to tori-foundation only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add java-server/res
+          git commit -m "Add complete original TORI resource pack"
+          git push origin HEAD:tori-foundation
