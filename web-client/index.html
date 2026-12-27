@@ -50,6 +50,12 @@
       <h2>Lưới tile ID (dữ liệu thô)</h2>
       <p class="muted">Mỗi ô hiển thị mã tile máy chủ gửi về; màu chỉ để phân biệt ô, không phải hình ảnh đồ họa gốc.</p>
       <div id="map"><span class="muted">Đang chờ gói tin map template…</span></div>
+      <h2 style="margin-top:16px">Sơ đồ vị trí trong map</h2>
+      <p class="muted">Bản xem chẩn đoán: ô màu biểu diễn tile ID; chấm tròn biểu diễn vị trí nhân vật, quái và NPC theo tọa độ server. Chưa phải đồ họa NRO gốc.</p>
+      <div style="overflow:auto;background:#080d14;border-radius:8px;padding:6px">
+        <canvas id="sceneCanvas" width="240" height="240" aria-label="Sơ đồ tile và vị trí thực thể"></canvas>
+      </div>
+      <div class="muted">🟡 Nhân vật • 🔴 Quái • 🔵 NPC</div>
     </section>
     <section class="panel">
       <h2>Thực thể trong map</h2>
@@ -113,6 +119,7 @@
         fragment.append(cell);
       });
       grid.replaceChildren(fragment);
+      drawScene(scene);
       $("entities").textContent = JSON.stringify({
         player: scene.player,
         waypoints: scene.waypoints,
@@ -127,6 +134,49 @@
         tileSetGroups: tileSet?.length ?? "chưa nhận"
       }, null, 2);
       log("Đã phân tích map template: " + scene.width + "×" + scene.height + ", " + scene.mobs.length + " quái, " + scene.npcs.length + " NPC.");
+    };
+    const drawScene = (scene) => {
+      const canvas = $("sceneCanvas");
+      const tile = scene.tileSize || 24;
+      canvas.width = scene.width * tile;
+      canvas.height = scene.height * tile;
+      canvas.style.width = canvas.width + "px";
+      canvas.style.height = canvas.height + "px";
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      scene.tiles.forEach((id, index) => {
+        const x = (index % scene.width) * tile;
+        const y = Math.floor(index / scene.width) * tile;
+        const hue = (Number(id) * 37) % 360;
+        ctx.fillStyle = Number(id) === 0 ? "#172332" : "hsl(" + hue + " 28% 27%)";
+        ctx.fillRect(x, y, tile, tile);
+        ctx.strokeStyle = "rgba(210,225,245,.12)";
+        ctx.strokeRect(x + .5, y + .5, tile - 1, tile - 1);
+        if (tile >= 20) {
+          ctx.fillStyle = "rgba(255,255,255,.7)";
+          ctx.font = "9px monospace";
+          ctx.fillText(String(id), x + 3, y + 13);
+        }
+      });
+      const marker = (entity, color, radius, label) => {
+        const x = Number(entity.x), y = Number(entity.y);
+        if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = "#07101a";
+        ctx.stroke();
+        if (label) {
+          ctx.font = "10px system-ui";
+          ctx.fillStyle = "#fff";
+          ctx.fillText(label, x + radius + 2, y - radius - 1);
+        }
+      };
+      scene.mobs.forEach((mob, i) => marker(mob, "#ff626e", 5, "Q" + (i + 1)));
+      scene.npcs.forEach((npc, i) => marker(npc, "#56b8ff", 5, "N" + (i + 1)));
+      marker(scene.player, "#ffd166", 6, "YOU");
     };
     const disconnect = () => {
       if (socket) socket.close();
