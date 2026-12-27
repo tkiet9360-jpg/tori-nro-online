@@ -261,6 +261,7 @@
               backgroundLayers = parseBgTemplateLayer(packet.payload);
               log("Đã đọc lớp ảnh nền gốc: " + backgroundLayers.length + " mục.");
               $("backgroundLayers").textContent = JSON.stringify(backgroundLayers, null, 2);
+              if (currentScene) drawScene(currentScene);
             }
           } catch (error) {
             log("Không phân tích được command " + packet.command + ": " + error.message);
