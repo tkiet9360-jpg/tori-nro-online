@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ToriReader, parseMapCatalog, parseMapScene, parseTileSet, parseBgTemplateLayer, parseBgTemplateImage, planBgImagePlacements } from "./server-data.js";
+import { ToriReader, parseMapCatalog, parseMapScene, parseTileSet, parseBgTemplateLayer, parseBgTemplateImage, planBgImagePlacements, parseServerDialog } from "./server-data.js";
 
 function utf(value) {
   const bytes = [];
@@ -130,4 +130,9 @@ test("parses original background image response bytes", () => {
   assert.deepEqual([...image.bytes], pngHeader);
   assert.throws(() => parseBgTemplateImage(Uint8Array.from([...i16(23), ...i32(9), 1])), /truncated/i);
   assert.throws(() => parseBgTemplateImage(Uint8Array.from([...i16(23), ...i32(-1)])), /byte length/i);
+});
+
+test("decodes server OK-dialog strings using Java modified UTF", () => {
+  assert.equal(parseServerDialog(Uint8Array.from(utf("Sai tài khoản hoặc mật khẩu"))), "Sai tài khoản hoặc mật khẩu");
+  assert.throws(() => parseServerDialog(Uint8Array.from([0, 4, 65])), /truncated/i);
 });
