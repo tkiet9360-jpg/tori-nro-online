@@ -33,14 +33,14 @@ Use a fresh empty database set for the first import. Do not import into a databa
 
 ## Java connection settings that must be externalized
 
-The original `dragon.server.MySQL` class currently constructs eight connections with local host/root settings. Before deployment, replace those fixed values with environment-based settings:
+The recovered `dragon.server.MySQL` class has been updated to read connection settings from environment variables. Configure these on the hosting platform:
 
 - `DB_HOST`
-- `DB_PORT` (default 3306)
+- `DB_PORT` (optional; defaults to 3306)
 - `DB_USER`
 - `DB_PASSWORD`
 
-The schema names remain fixed to the eight names above. Do not commit credentials into GitHub. The current JDBC URL is only `jdbc:mysql://host/schema`; the runtime must be tested with the selected MySQL version and JDBC driver before production use.
+The schema names remain fixed to the eight names above. Do not commit credentials into GitHub. The JDBC URL uses `jdbc:mysql://DB_HOST:DB_PORT/schema` with UTF-8 settings. The Java 8 source compiles with the original MySQL Connector/J 5.1.23 dependency; runtime compatibility must still be tested against the selected MySQL service.
 
 ## Compatibility and verification checklist
 
