@@ -147,9 +147,14 @@ export class ToriProtocol {
   send(command, payload, sendBytes) {
     if (!this.key) throw new Error("TORI key handshake is not complete");
     const data = payload instanceof Uint8Array ? payload : new Uint8Array(payload || 0);
-    if (data.length > 65535) throw new Error("Client packet exceeds 65535 bytes");
+    const specialLength = SPECIAL_LENGTH_COMMANDS.has(command);
+    const maxLength = specialLength ? 0xffffff : 65535;
+    if (data.length > maxLength) throw new Error(`Client packet exceeds ${maxLength} bytes`);
 
-    const frame = new Uint8Array(3 + data.length);
+    // Session_ME.doSendMessage() uses a 24-bit little-endian length for
+    // these commands, XOR-encoded and then offset by -128 on the wire.
+    const headerLength = specialLength ? 4 : 3;
+    const frame = new Uint8Array(headerLength + data.length);
     let cursor = this.writeIndex;
     const encode = (value) => {
       const result = (this.key[cursor] ^ (value & 255)) & 255;
@@ -158,9 +163,15 @@ export class ToriProtocol {
     };
 
     frame[0] = encode(command);
-    frame[1] = encode((data.length >>> 8) & 255);
-    frame[2] = encode(data.length & 255);
-    for (let i = 0; i < data.length; i++) frame[i + 3] = encode(data[i]);
+    if (specialLength) {
+      frame[1] = (encode(data.length & 255) - 128) & 255;
+      frame[2] = (encode((data.length >>> 8) & 255) - 128) & 255;
+      frame[3] = (encode((data.length >>> 16) & 255) - 128) & 255;
+    } else {
+      frame[1] = encode((data.length >>> 8) & 255);
+      frame[2] = encode(data.length & 255);
+    }
+    for (let i = 0; i < data.length; i++) frame[i + headerLength] = encode(data[i]);
     this.writeIndex = cursor;
     sendBytes(frame);
   }
