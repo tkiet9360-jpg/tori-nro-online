@@ -78,12 +78,13 @@
   </section>
   <script type="module">
     import { ToriProtocol } from "./protocol.js";
-    import { parseMapCatalog, parseMapScene, parseTileSet } from "./server-data.js";
+    import { parseMapCatalog, parseMapScene, parseTileSet, parseBgTemplateLayer } from "./server-data.js";
     const $ = (id) => document.getElementById(id);
     let socket = null;
     let protocol = null;
     let mapCatalog = null;
     let tileSet = null;
+    let backgroundLayers = [];
     const log = (message) => {
       const el = $("log");
       el.textContent = "[" + new Date().toLocaleTimeString() + "] " + message + "\\n" + el.textContent;
@@ -131,7 +132,8 @@
         backgroundType: scene.backgroundType,
         teleportType: scene.teleportType,
         doubleMap: scene.doubleMap,
-        tileSetGroups: tileSet?.length ?? "chưa nhận"
+        tileSetGroups: tileSet?.length ?? "chưa nhận",
+        originalBackgroundLayers: backgroundLayers
       }, null, 2);
       log("Đã phân tích map template: " + scene.width + "×" + scene.height + ", " + scene.mobs.length + " quái, " + scene.npcs.length + " NPC.");
     };
@@ -226,6 +228,12 @@
             } else if (packet.command === -82) {
               tileSet = parseTileSet(packet.payload);
               log("Đã đọc tile set: " + tileSet.length + " nhóm.");
+            } else if (packet.command === -31) {
+              backgroundLayers = parseBgTemplateLayer(packet.payload);
+              log("Đã đọc lớp ảnh nền gốc: " + backgroundLayers.length + " mục.");
+              if (socket && socket.readyState === WebSocket.OPEN) {
+                $("entities").textContent = JSON.stringify({ originalBackgroundLayers: backgroundLayers, tileSetGroups: tileSet?.length ?? "chưa nhận" }, null, 2);
+              }
             }
           } catch (error) {
             log("Không phân tích được command " + packet.command + ": " + error.message);
