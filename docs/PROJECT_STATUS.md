@@ -15,6 +15,7 @@ Last verified update: 2026-12-27
 - Browser movement controls support touch-and-hold D-pad, keyboard arrows/WASD, and tap-to-move. The local player marker follows the predicted target, constrained to map pixel bounds; server movement uses verified `-7` packets. Regression tests cover create-character payload encoding and validation.
 - Browser asset requests now derive the HTTP(S) asset origin from the configured `ws://` or `wss://` gateway URL, so images are requested from the gateway rather than incorrectly from the GitHub Pages host.
 - Added a CI syntax check for the inline browser module. It exposed and fixed an incorrectly escaped WebSocket URL regex that prevented the browser module from parsing. Full gateway tests, browser protocol/data tests, inline module syntax check, and Docker image build passed in workflow run #66 on commit `5caf317928bc0bca53c1382d5b094a44ea85eb27`.
+- Disconnect/reconnect now clears stale map/player/background state, stops held movement input, revokes temporary image URLs, and allows retry after a server login dialog. WebSocket callbacks are bound to their own connection so late events from an old socket cannot mutate a newer session. Workflow run #68 passed all gateway/browser checks and the Docker image build on commit `e5282f5eb066645fa0c9b49ea4b2b99a5fe4d3ce`.
 
 ## Not yet completed or verified
 
