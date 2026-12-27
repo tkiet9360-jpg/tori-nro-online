@@ -81,7 +81,7 @@
   </section>
   <script type="module">
     import { ToriProtocol } from "./protocol.js";
-    import { parseMapCatalog, parseMapScene, parseTileSet, parseBgTemplateLayer } from "./server-data.js";
+    import { parseMapCatalog, parseMapScene, parseTileSet, parseBgTemplateLayer, planBgImagePlacements } from "./server-data.js";
     const $ = (id) => document.getElementById(id);
     let socket = null;
     let protocol = null;
@@ -146,7 +146,7 @@
     const loadBgImage = (imageId) => {
       if (!bgImageCache.has(imageId)) {
         const image = new Image();
-        image.src = "/assets/x4/bgItem/" + encodeURIComponent(imageId) + ".png";
+        image.src = "/assets/x1/bgItem/" + encodeURIComponent(imageId) + ".png";
         bgImageCache.set(imageId, image);
         image.onload = () => { if (currentScene) drawScene(currentScene); };
         image.onerror = () => {
@@ -176,18 +176,15 @@
         ctx.strokeRect(x + .5, y + .5, tile - 1, tile - 1);
       });
 
-      const layerByImage = new Map(backgroundLayers.map((entry) => [entry.imageId, entry]));
-      const placedBackgrounds = [...(scene.backgroundItems || [])].map((item) => {
-        const meta = layerByImage.get(item.id);
-        return { ...item, layer: meta?.layer ?? 0, dx: meta?.dx ?? 0, dy: meta?.dy ?? 0 };
-      }).sort((a, b) => a.layer - b.layer);
+      const placedBackgrounds = planBgImagePlacements(backgroundLayers, tile);
       let ready = 0;
+      let pending = 0;
       let missing = 0;
       for (const item of placedBackgrounds) {
-        const image = loadBgImage(item.id);
+        const image = loadBgImage(item.imageId);
         if (!image) { missing++; continue; }
-        if (!image.complete || !image.naturalWidth) continue;
-        ctx.drawImage(image, item.x + item.dx, item.y + item.dy);
+        if (!image.complete || !image.naturalWidth) { pending++; continue; }
+        ctx.drawImage(image, item.x, item.y);
         ready++;
       }
 
