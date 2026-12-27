@@ -1104,7 +1104,7 @@ public class Service {
 
                 msg.writer().writeByte(BgItem.aItemBg.get(i).tileX.length);
 
-                for (int i2 = 0; i2 < BgItem.aItemBg.get(i).tileX.length; i++) {
+                for (int i2 = 0; i2 < BgItem.aItemBg.get(i).tileX.length; i2++) {
 
                     msg.writer().writeByte(BgItem.aItemBg.get(i).tileX[i2]);
 
