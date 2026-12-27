@@ -220,3 +220,23 @@ export function parseTileSet(payload) {
   reader.assertDone();
   return groups;
 }
+
+/** Parses Service.getBgTemplateLayer(): command -31 original background image placements. */
+export function parseBgTemplateLayer(payload) {
+  const reader = new ToriReader(payload);
+  const count = readShortCount(reader, "background template layer");
+  const layers = Array.from({ length: count }, () => {
+    const imageId = reader.readI16();
+    const layer = reader.readI8();
+    const dx = reader.readI16();
+    const dy = reader.readI16();
+    const tileCount = reader.readU8();
+    const tiles = Array.from({ length: tileCount }, () => ({
+      x: reader.readI8(),
+      y: reader.readI8()
+    }));
+    return { imageId, layer, dx, dy, tiles };
+  });
+  reader.assertDone();
+  return layers;
+}
