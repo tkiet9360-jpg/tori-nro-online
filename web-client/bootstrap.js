@@ -84,3 +84,29 @@ export function sendClientInfo(protocol, sendBytes, options) {
 export function sendLogin(protocol, sendBytes, credentials) {
   protocol.send(-29, buildLoginPayload(credentials), sendBytes);
 }
+
+
+/**
+ * Payload for server command -28, subcommand 2 (create character).
+ * Controller.messageNotMap() reads UTF name, gender byte, and hair byte.
+ */
+export function buildCreateCharacterPayload({ name, gender, hair }) {
+  const normalizedName = String(name ?? "").trim();
+  if (!/^[A-Za-z0-9]{5,10}$/.test(normalizedName)) {
+    throw new RangeError("Tên nhân vật phải có 5–10 ký tự chữ hoặc số ASCII");
+  }
+  if (!Number.isInteger(gender) || ![0, 1, 2].includes(gender)) {
+    throw new RangeError("gender phải là 0, 1 hoặc 2");
+  }
+  if (!Number.isInteger(hair) || hair < 0 || hair > 255) {
+    throw new RangeError("hair phải là số byte từ 0 đến 255");
+  }
+  const output = [2];
+  appendUtf(output, normalizedName);
+  output.push(gender, hair);
+  return Uint8Array.from(output);
+}
+
+export function sendCreateCharacter(protocol, sendBytes, character) {
+  protocol.send(-28, buildCreateCharacterPayload(character), sendBytes);
+}
