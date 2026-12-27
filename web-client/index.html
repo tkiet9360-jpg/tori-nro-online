@@ -482,7 +482,7 @@
     $("connect").addEventListener("click", () => {
       disconnect();
       const url = $("url").value.trim();
-      if (!/^wss?:\\/\\//i.test(url)) {
+      if (!/^wss?:\/\//i.test(url)) {
         setStatus("Địa chỉ phải bắt đầu bằng ws:// hoặc wss://", "bad");
         return;
       }
