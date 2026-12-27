@@ -1,10 +1,23 @@
 #!/bin/sh
 # Create the TORI schemas and application account using the same credentials
 # supplied to the Java game container through DB_USER and DB_PASSWORD.
-# Use an alphanumeric DB_PASSWORD in .env to keep SQL quoting unambiguous.
+# Restrict interpolated SQL identifiers/passwords to safe characters.
 : "${DB_USER:=tori_app}"
 : "${DB_PASSWORD:?Set DB_PASSWORD in .env}"
 : "${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}"
+
+case "$DB_USER" in
+  ''|*[!A-Za-z0-9_]*)
+    echo "DB_USER may contain only letters, numbers, and underscores." >&2
+    exit 1
+    ;;
+esac
+case "$DB_PASSWORD" in
+  ''|*[!A-Za-z0-9]*)
+    echo "DB_PASSWORD must contain only letters and numbers for safe SQL initialization." >&2
+    exit 1
+    ;;
+esac
 
 mysql --protocol=socket -uroot -p"${MYSQL_ROOT_PASSWORD}" <<SQL
 CREATE DATABASE IF NOT EXISTS ae_data CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
