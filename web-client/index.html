@@ -57,6 +57,17 @@
     </section>
   </section>
   <section class="panel">
+    <h2>Xem ảnh tài nguyên gốc</h2>
+    <p class="muted">Tải trực tiếp ảnh PNG/JPG từ thư mục tài nguyên của máy chủ qua endpoint /assets/. Nhập đường dẫn tương đối bên trong thư mục res, ví dụ x1/ImgSources/TEN_ANH.png. Không tải được nếu gateway chưa được cấu hình TORI_RES_DIR.</p>
+    <label for="assetPath">Đường dẫn ảnh bên trong res/</label>
+    <input id="assetPath" placeholder="x1/ImgSources/ten-anh.png" autocomplete="off" spellcheck="false">
+    <button id="loadAsset">Xem ảnh gốc</button>
+    <p class="muted" id="assetStatus">Chưa chọn ảnh.</p>
+    <div style="background:#080d14;border-radius:10px;padding:8px;overflow:auto;max-height:55vh;text-align:center">
+      <img id="assetPreview" alt="Ảnh tài nguyên TORI" hidden style="max-width:100%;height:auto;image-rendering:pixelated">
+    </div>
+  </section>
+  <section class="panel">
     <h2>Nhật ký gói tin</h2><pre id="log">Chờ kết nối…</pre>
   </section>
   <script type="module">
@@ -123,6 +134,27 @@
       if (protocol) protocol.reset();
       setStatus("Đã ngắt kết nối");
     };
+    const assetPreview = $("assetPreview");
+    $("loadAsset").addEventListener("click", () => {
+      const relative = $("assetPath").value.trim().replace(/^\\/+/, "");
+      if (!relative || relative.split("/").some(part => !part || part === "." || part === "..") || relative.includes("\\\\")) {
+        $("assetStatus").textContent = "Đường dẫn không hợp lệ. Hãy nhập đường dẫn tương đối bên trong res/.";
+        assetPreview.hidden = true;
+        return;
+      }
+      const url = "/assets/" + relative.split("/").map(encodeURIComponent).join("/");
+      $("assetStatus").textContent = "Đang tải: " + relative;
+      assetPreview.hidden = true;
+      assetPreview.onload = () => {
+        assetPreview.hidden = false;
+        $("assetStatus").textContent = "Đã tải ảnh gốc • " + assetPreview.naturalWidth + " × " + assetPreview.naturalHeight + " px";
+      };
+      assetPreview.onerror = () => {
+        assetPreview.hidden = true;
+        $("assetStatus").textContent = "Không tải được ảnh. Kiểm tra tên file, đường dẫn và TORI_RES_DIR trên gateway.";
+      };
+      assetPreview.src = url;
+    });
     $("disconnect").addEventListener("click", disconnect);
     $("connect").addEventListener("click", () => {
       disconnect();
