@@ -340,11 +340,11 @@
               const message = new TextDecoder().decode(packet.payload.slice(2));
               loginState.textContent = "Server thông báo: " + message;
               log("Server dialog (-26): " + message);
-            } else if (packet.command === 4 && clientInfoSent) {
+            } else if (packet.command === -28 && packet.payload[0] === 4 && clientInfoSent) {
               loginAccepted = true;
               $("requestCharacters").disabled = false;
               loginState.textContent = "Server đã vào nhánh sau đăng nhập. Có thể yêu cầu chọn nhân vật.";
-              log("Nhận command 4 (updateVersion) sau đăng nhập; bật yêu cầu chọn nhân vật.");
+              log("Nhận command -28/4 (updateVersion) sau đăng nhập; bật yêu cầu chọn nhân vật.");
             } else if (packet.command === 2 && loginAccepted) {
               characterSelectReady = true;
               $("characterStatus").textContent = "Server đã gửi tín hiệu mở màn hình chọn/tạo nhân vật (command 2).";
