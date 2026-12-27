@@ -17,25 +17,24 @@ Last source audit: 2026-12-27. This document distinguishes files committed to Gi
 
 The Java code expects all eight schemas to be available. Their existence in source code does not prove that a live database has been created, imported, or tested.
 
-## SQL archive inspected
+## SQL dump availability — rechecked 2026-12-27
 
-The separate user-supplied `SRC TORI.zip` archive was inspected on 2026-12-27. It contains eight SQL dumps at its `SRC TORI/` root:
+The currently available source archive inspected from the Library contains Java source/build files but **no `.sql` files**. The separately available resource archive also contains no SQL dumps. Therefore, the eight database dumps are not currently available in the inspected archives or in this Git repository.
 
-| Dump | CREATE TABLE statements | INSERT statements |
-|---|---:|---:|
-| `ae_data.sql` | 33 | 78 |
-| `ae_effect.sql` | 1 | 1 |
-| `ae_game.sql` | 1 | 1 |
-| `ae_game2.sql` | 1 | 0 |
-| `ae_lucky.sql` | 1 | 1 |
-| `ae_option.sql` | 1 | 1 |
-| `ae_player.sql` | 15 | 11 |
-| `ae_rank.sql` | 1 | 0 |
-| **Total** | **54** | **93** |
+The eight expected filenames below are the names required by the guarded Docker importer, not proof that matching dump files are present:
 
-These are SQL statement counts, not inserted row counts. The archive passed the ZIP integrity check. SQL files decoded as UTF-8. The SQL dumps are not committed to this repository; keep them private and do not upload raw database dumps or resource archives to the public repository.
+- `ae_data.sql`
+- `ae_effect.sql`
+- `ae_game.sql`
+- `ae_game2.sql`
+- `ae_lucky.sql`
+- `ae_option.sql`
+- `ae_player.sql`
+- `ae_rank.sql`
 
-The `ae_game2` dump creates `luyentap`. The supplied source archive's `LuyenTap.java` reads, deletes, and inserts records in this table. Its lack of initial INSERT statements is not by itself an error: the game code can populate it at runtime. Likewise, `ae_rank.sql` creates `superrank`, which `SuperRank.java` reads and rewrites; its dump has no initial INSERT statements.
+A previous draft of this document recorded SQL table/INSERT counts as if the dumps had been verified. That claim is not reproducible from the currently available archives and is withdrawn. Do not use those counts as validation evidence.
+
+Do not create empty placeholder SQL files or commit database credentials. Obtain the actual original dumps from the source package/backup before attempting a real database import.
 
 ## Source-to-schema checks completed
 
