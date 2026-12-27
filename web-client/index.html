@@ -204,7 +204,7 @@
       scene.mobs.forEach((mob, i) => marker(mob, "#ff626e", 5, "Q" + (i + 1)));
       scene.npcs.forEach((npc, i) => marker(npc, "#56b8ff", 5, "N" + (i + 1)));
       marker(scene.player, "#ffd166", 6, "YOU");
-      $("renderStatus").textContent = "Ảnh nền gốc: " + ready + "/" + placedBackgrounds.length + " đã ghép • " + missing + " ảnh thiếu • lớp tile màu chỉ để chẩn đoán.";
+      $("renderStatus").textContent = "Ảnh nền gốc: " + ready + "/" + placedBackgrounds.length + " vị trí đã ghép • " + pending + " đang tải • " + missing + " ảnh lỗi. Ảnh được đặt theo tileX/tileY và layer từ gói -31.";
     };
     const disconnect = () => {
       if (socket) socket.close();
