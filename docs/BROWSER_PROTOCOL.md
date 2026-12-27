@@ -28,3 +28,22 @@ The read and write key cursors are independent and advance continuously across p
 `web-client/index.html` and `web-client/protocol.js` implement the WebSocket connection test, initial key request, key decoding, handshake metadata parsing, and packet framing. The page logs packet command IDs and sizes plus the handshake username and port.
 
 This is a protocol diagnostic, not a playable client. It does not yet implement account login, character selection, map rendering, movement, combat, inventory, chat, or the game's original sprite animation pipeline. Those features require further protocol and asset mapping.
+
+## Verified browser bootstrap sequence
+
+The recovered `Controller.messageNotLogin()` and `Service` implementations establish this initial sequence:
+
+1. Complete the `-27` key exchange before sending encrypted packets.
+2. Send command `-29` with subcommand `2` and client metadata in this exact order: client type (byte), zoom level (byte, server accepts 1–4), endian flag (boolean), viewport width (32-bit integer), viewport height (32-bit integer), QWERTY flag (boolean), touch flag (boolean), and version string (Java modified UTF-8).
+3. The server marks the client as configured and sends an image-source request, image-source version, and default server list.
+4. Send command `-29` with subcommand `0` for account login: username (Java modified UTF-8), password (Java modified UTF-8), version string, and client type (byte). The server checks these credentials against its configured database.
+5. After successful login, the server sends version and resource metadata. The client must request the required data/map/skill/item metadata and load the matching resource set.
+6. When the client is ready to continue, command `-28` with subcommand `13` tells the server to send background-template data and then initialize character selection or enter the existing character's game session.
+
+The new `web-client/bootstrap.js` module implements only the two verified payload layouts in steps 2 and 4. It does not open a socket, submit credentials, download image sources, or render the game. Its tests assert Java modified-UTF encoding, field order, viewport integer encoding, and zoom validation.
+
+## Important compatibility and deployment constraints
+
+- Do not expose an account login form until the gateway is deployed behind HTTPS/WSS and the server/database are configured. The current gateway is a byte relay, not an authentication or account service.
+- Do not infer the correct `typeClient`, game version, zoom level, or resource-version compatibility from the browser platform. These must be matched to the server/client build before attempting real account login.
+- The original client renderer and its map/sprite animation pipeline are still absent from the supplied archive. Completing the bootstrap handshake is not equivalent to a playable browser client.
