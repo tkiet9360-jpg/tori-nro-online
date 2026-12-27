@@ -4,22 +4,22 @@ Last verified update: 2026-12-27
 
 ## Recovered and verified
 
-- Original Java server source: 144 Java files imported from the supplied `src.zip`.
+- Original Java server source: 144 Java files imported from the supplied source archive.
 - Java entry point: `dragon.server.Dragon`.
 - Original server TCP port: `14445`.
-- Original server source compiles and packages with Java 8 and Maven. GitHub Actions run #1 completed successfully.
-- MySQL connector was adapted to read `DB_HOST`, `DB_PORT`, `DB_USER`, and `DB_PASSWORD` from environment variables.
-- Eight original MySQL schemas and their supplied SQL dump names are documented in `docs/DATABASE_SETUP.md`.
-- Browser-side protocol diagnostic and key handshake code are in `web-client/`.
-- Browser protocol automated tests: 5/5 passing, including fragmented handshake, ordinary packets, legacy three-byte server packet lengths, and client packet encoding.
-- The browser handshake parser now also reads the Java server's modified-UTF username, advertised TCP port, and connect flag from the original `-27` response; CI re-tested successfully.
+- Java 8/Maven build succeeded in an earlier GitHub Actions run; this does not establish that the server can start with a live database and resources.
+- MySQL connection settings are externalized through `DB_HOST`, `DB_PORT`, `DB_USER`, and `DB_PASSWORD`.
+- `MySQL.java` declares eight schema connection names. Source-audited table usage and missing SQL backups are documented in `docs/DATABASE_SETUP.md`.
+- Browser-side protocol diagnostic and handshake code are in `web-client/`.
+- Browser protocol automated tests previously passed 5/5. These tests validate packet framing/handshake behavior only, not full gameplay.
+- The browser handshake parser reads the server's modified-UTF username, advertised TCP port, and connect flag from the original `-27` response.
 
 ## Still incomplete
 
-- `imageCollision.zip` was inspected by filename listing: 161 PNG files are present. The Java loader confirms numeric filenames are per-map collision pixel images; pixel contents and full map-ID coverage remain unverified. See `docs/RESOURCE_ARCHIVE_INSPECTION.md`.
-- The four `x1.zip`–`x4.zip` archives have not been inspected internally; Dropbox text extraction rejects each because it exceeds 5 MB. Their full contents are not yet installed into `java-server/res/`.
-- The eight MySQL databases have not been created or imported.
-- The Java server has not been started against a real database and full resource tree.
+- No SQL dump files are present in the current `tori-foundation` GitHub tree; the supplied ZIP was also checked and contained no SQL dump. No database has been created or imported.
+- The exact schema/table/column inventory remains incomplete. See `docs/DATABASE_SETUP.md`.
+- The resource archive has been inventoried, but the resource tree is not installed in `java-server/res/`.
+- The Java server has not been started against a real database and complete resource tree.
 - The WebSocket gateway has not been deployed or connected to a running Java server.
 - The browser client is not playable yet. Login, character creation/selection, original map and sprite rendering, movement, combat, inventory, and chat remain to be implemented.
 
