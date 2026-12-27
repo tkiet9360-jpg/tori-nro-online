@@ -79,7 +79,7 @@ test("decodes legacy three-byte server packet lengths", () => {
   const frame = xorFrame(-32, payload, { special: true });
   protocol.feed(frame.bytes);
   assert.deepEqual(errors, []);
-  assert.equal(packets.length, 2, `Expected handshake and special packet; errors: ${errors.join(", ")}`);
+  assert.equal(packets.length, 2, `Expected handshake and special packet; errors: ${errors.join(", ")}; remaining=${protocol.buffer.length}; readIndex=${protocol.readIndex}; frameBytes=${frame.bytes.length}; head=${[...frame.bytes.slice(0, 4)]}`);
   assert.equal(packets[1].command, -32);
   assert.deepEqual(packets[1].payload, payload);
 });
