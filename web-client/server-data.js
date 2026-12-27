@@ -131,3 +131,92 @@ export function parseMapCatalog(payload) {
   reader.assertDone();
   return { version, mapNames, npcs, mobs };
 }
+
+
+function readShortCount(reader, label) {
+  const count = reader.readU16();
+  if (count > 10000) throw new RangeError(`Unreasonable ${label} count: ${count}`);
+  return count;
+}
+
+/**
+ * Parses Service.mapTemplate(): command 10. The returned map uses 24px
+ * server tiles; entity coordinates are world pixels.
+ */
+export function parseMapScene(payload) {
+  const reader = new ToriReader(payload);
+  const width = reader.readU8();
+  const height = reader.readU8();
+  const tileCount = width * height;
+  if (!width || !height || tileCount > 100000) throw new RangeError("Invalid TORI map dimensions");
+  const tiles = Array.from({ length: tileCount }, () => reader.readU8());
+  const player = { x: reader.readI16(), y: reader.readI16() };
+
+  const waypointCount = readCount(reader, "waypoint");
+  const waypoints = Array.from({ length: waypointCount }, () => ({
+    minX: reader.readI16(), minY: reader.readI16(),
+    maxX: reader.readI16(), maxY: reader.readI16(),
+    isEnter: reader.readBool(), isOffline: reader.readBool(),
+    name: reader.readModifiedUtf()
+  }));
+
+  const mobCount = readCount(reader, "map mob");
+  const mobs = Array.from({ length: mobCount }, () => ({
+    disabled: reader.readBool(), dontMove: reader.readBool(),
+    fire: reader.readBool(), ice: reader.readBool(), wind: reader.readBool(),
+    templateId: reader.readU8(), system: reader.readU8(),
+    hp: reader.readI32(), level: reader.readU8(), maxHp: reader.readI32(),
+    x: reader.readI16(), y: reader.readI16(),
+    status: reader.readU8(), bossLevel: reader.readU8(), boss: reader.readBool()
+  }));
+
+  const unknownCount = readCount(reader, "reserved map entity");
+  for (let i = 0; i < unknownCount; i++) throw new Error("Unsupported reserved map entity entry");
+
+  const npcCount = readCount(reader, "map NPC");
+  const npcs = Array.from({ length: npcCount }, () => ({
+    status: reader.readU8(), x: reader.readI16(), y: reader.readI16(),
+    templateId: reader.readU8(), avatar: reader.readI16()
+  }));
+
+  const itemCount = readCount(reader, "map item");
+  const items = Array.from({ length: itemCount }, () => {
+    const item = {
+      id: reader.readI16(), templateId: reader.readI16(),
+      x: reader.readI16(), y: reader.readI16(), ownerId: reader.readI32()
+    };
+    if (item.ownerId === -2) item.radius = reader.readI16();
+    return item;
+  });
+
+  const bgCount = readShortCount(reader, "background item");
+  const backgroundItems = Array.from({ length: bgCount }, () => ({
+    id: reader.readI16(), x: reader.readI16(), y: reader.readI16()
+  }));
+  const effectCount = readShortCount(reader, "map effect");
+  const effects = Array.from({ length: effectCount }, () => ({
+    first: reader.readModifiedUtf(), second: reader.readModifiedUtf()
+  }));
+  const backgroundType = reader.readU8();
+  const teleportType = reader.readU8();
+  const doubleMap = reader.readBool();
+  reader.assertDone();
+  return { width, height, tileSize: 24, tiles, player, waypoints, mobs, npcs, items, backgroundItems, effects, backgroundType, teleportType, doubleMap };
+}
+
+/** Parses Service.tileSet(): command -82 tile collision/type lookup tables. */
+export function parseTileSet(payload) {
+  const reader = new ToriReader(payload);
+  const groupCount = readCount(reader, "tile group");
+  const groups = Array.from({ length: groupCount }, () => {
+    const typeCount = readCount(reader, "tile type");
+    return Array.from({ length: typeCount }, () => {
+      const type = reader.readI32();
+      const indexCount = readCount(reader, "tile index");
+      const indices = Array.from({ length: indexCount }, () => reader.readU8());
+      return { type, indices };
+    });
+  });
+  reader.assertDone();
+  return groups;
+}
