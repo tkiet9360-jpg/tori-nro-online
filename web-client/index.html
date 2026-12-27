@@ -105,7 +105,7 @@
   </section>
   <section class="panel">
     <h2>Xem ảnh tài nguyên gốc</h2>
-    <p class="muted">Tải trực tiếp ảnh PNG/JPG từ thư mục tài nguyên của máy chủ qua endpoint /assets/. Nhập đường dẫn tương đối bên trong thư mục res, ví dụ x1/ImgSources/TEN_ANH.png. Không tải được nếu gateway chưa được cấu hình TORI_RES_DIR.</p>
+    <p class="muted">Tải trực tiếp ảnh PNG/JPG từ gateway đã nhập ở trên qua endpoint /assets/. Nhập đường dẫn tương đối bên trong thư mục res, ví dụ x1/ImgSources/TEN_ANH.png. Không tải được nếu gateway chưa được cấu hình TORI_RES_DIR.</p>
     <label for="assetPath">Đường dẫn ảnh bên trong res/</label>
     <input id="assetPath" placeholder="x1/ImgSources/ten-anh.png" autocomplete="off" spellcheck="false">
     <button id="loadAsset">Xem ảnh gốc</button>
@@ -122,6 +122,28 @@
     import { sendClientInfo, sendLogin, sendCreateCharacter, sendMove } from "./bootstrap.js";
     import { parseMapCatalog, parseMapScene, parseTileSet, parseBgTemplateLayer, parseBgTemplateImage, planBgImagePlacements, parseServerDialog } from "./server-data.js";
     const $ = (id) => document.getElementById(id);
+    // The page may be hosted on GitHub Pages while assets are served by the
+    // separate gateway. Derive the HTTP origin from the configured WS endpoint.
+    const gatewayHttpBase = () => {
+      const raw = $("url").value.trim();
+      if (!raw) return "";
+      try {
+        const endpoint = new URL(raw);
+        if (endpoint.protocol !== "ws:" && endpoint.protocol !== "wss:") return "";
+        endpoint.protocol = endpoint.protocol === "wss:" ? "https:" : "http:";
+        endpoint.pathname = endpoint.pathname.replace(/\\/game\\/?$/, "") || "/";
+        endpoint.search = "";
+        endpoint.hash = "";
+        return endpoint.toString().replace(/\\/$/, "");
+      } catch {
+        return "";
+      }
+    };
+    const gatewayAssetUrl = (relative) => {
+      const base = gatewayHttpBase();
+      return (base || window.location.origin) + "/assets/" +
+        relative.split("/").map(encodeURIComponent).join("/");
+    };
     let socket = null;
     let protocol = null;
     let handshakeReady = false;
@@ -192,7 +214,7 @@
     const loadBgImage = (imageId) => {
       if (!bgImageCache.has(imageId)) {
         const image = new Image();
-        image.src = "/assets/x1/bgItem/" + encodeURIComponent(imageId) + ".png";
+        image.src = gatewayAssetUrl("x1/bgItem/" + imageId + ".png");
         bgImageCache.set(imageId, image);
         image.onload = () => { if (currentScene) drawScene(currentScene); };
         image.onerror = () => {
@@ -362,7 +384,7 @@
         assetPreview.hidden = true;
         return;
       }
-      const url = "/assets/" + relative.split("/").map(encodeURIComponent).join("/");
+      const url = gatewayAssetUrl(relative);
       $("assetStatus").textContent = "Đang tải: " + relative;
       assetPreview.hidden = true;
       assetPreview.onload = () => {
