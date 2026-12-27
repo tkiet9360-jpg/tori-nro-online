@@ -4,8 +4,9 @@ Verified against the Java handlers on `tori-foundation`:
 - `java-server/src/dragon/server/Controller.java`
 - `java-server/src/dragon/server/Service.java`
 - `web-client/bootstrap.js`
+- `web-client/index.html`
 
-These notes describe server-side packet expectations. They do not claim that browser login or gameplay is implemented.
+These notes describe server-side packet expectations. A successful static-page deployment is not proof of a live game session.
 
 ## Connection and client setup
 
@@ -36,21 +37,33 @@ Send command `-29`, subcommand `0` with:
 
 The handler rejects login if client setup has not completed, if the session is already logged in, or if username/password fail validation. It queries the account database and may return a dialog/error rather than a successful session. Successful authentication depends on the original database records and all required schemas being available.
 
-## Character selection and creation
+## What happens after login
 
-- After login, the server's `Service.initSelectChar()` sends an empty command `2`. The browser must handle this server packet as the character-selection state.
-- Character creation is command `-28`, subcommand `2`, followed by name (Java modified-UTF), gender byte, and hair byte. `web-client/bootstrap.js` now exports `buildCreateCharacterPayload()` and `sendCreateCharacter()` with validation for 5–10 ASCII alphanumeric characters, gender 0–2, and hair 0–255.
-- The server lowercases the name and accepts only 5–10 ASCII letters/digits. It checks for duplicate names and creates a character only for gender values 0, 1, or 2.
-- A newly created character is assigned a starting map and position by the server; the browser must wait for authoritative server packets rather than inventing local character state.
+The Java login handler reads `playerId` from the account row:
+
+- If `playerId != -1`, the server loads the existing character and its related data from the character, inventory, item, magic-tree, friend, and other tables. It then attaches that character to the session and proceeds into the game. This path does **not** send a character-list packet first.
+- If `playerId == -1`, the session has no character. The server's `Service.initSelectChar()` sends an empty command `2`. The browser should show the create-character step when this packet arrives.
+- This source does not expose a multi-character list/selection response in this login path. Do not build a fictional character list from the empty command `2`.
+
+## Character creation
+
+Character creation is command `-28`, subcommand `2`, followed by:
+- name (Java modified-UTF)
+- gender byte
+- hair byte
+
+The server lowercases the name and accepts only 5–10 ASCII letters/digits. It checks for duplicate names and creates a character only for gender values 0, 1, or 2. The starting map and position are selected by the server based on gender. The browser must wait for authoritative server packets rather than inventing local character state.
+
+`web-client/bootstrap.js` exports `buildCreateCharacterPayload()` and `sendCreateCharacter()` with matching client-side validation.
 
 ## Current implementation boundary
 
-The browser currently has packet framing/key handling and payload builders for client setup and login, plus selected map-data decoders. It does not yet implement a complete login UI, character-list parser/renderer, character creation UI, original sprite/map renderer, movement, combat, inventory, or chat.
+The browser page contains diagnostic controls for connection, client metadata, login, character creation, map data, and touch movement. The packet helpers and selected map/background decoders are implemented and have tests. This is still not a complete playable browser client: original sprite animation/rendering, complete in-game packet handling, authoritative character rendering, combat, inventory, chat, and end-to-end verification remain unfinished.
 
 ## Required next checks
 
 1. Recover the exact type/version and resource compatibility from the matching original client or server configuration.
-2. Finish reading the complete character-list and character-create response formats before implementing UI handlers.
+2. Verify the account row's `playerId` and all related records in a private database.
 3. Import the private SQL dumps into a private MySQL instance and verify the account/player schemas.
-4. Run a controlled end-to-end login test only after the server and gateway are live.
+4. Run a controlled end-to-end login test only after the Java server, database, and gateway are live.
 5. Never commit SQL dumps, passwords, or live account credentials to this repository.
