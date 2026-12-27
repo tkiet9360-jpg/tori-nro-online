@@ -6,6 +6,8 @@ on:
       - 'java-server/**'
       - '.dockerignore'
       - 'docker-compose.yml'
+      - 'deploy/**'
+      - '.env.example'
       - '.github/workflows/tori-java-build.yml'
   pull_request:
     branches: [tori-foundation]
