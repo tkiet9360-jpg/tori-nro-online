@@ -1,11 +1,17 @@
 name: Install TORI resource pack
 
 on:
+  push:
+    branches:
+      - tori-foundation
+    paths:
+      - .github/workflows/install-tori-resources.yml
   workflow_dispatch:
     inputs:
       resource_zip_url:
         description: "Direct public GitHub Release download URL for the original TORI ZIP"
-        required: true
+        required: false
+        default: "https://github.com/tkiet9360-jpg/tori-nro-online/releases/download/tori-resources-v1/20261227-062257.1.zip"
         type: string
 
 permissions:
@@ -28,7 +34,7 @@ jobs:
 
       - name: Validate download URL
         env:
-          RESOURCE_URL: ${{ inputs.resource_zip_url }}
+          RESOURCE_URL: ${{ inputs.resource_zip_url || 'https://github.com/tkiet9360-jpg/tori-nro-online/releases/download/tori-resources-v1/20261227-062257.1.zip' }}
         run: |
           python - <<'PY'
           import os
@@ -40,7 +46,7 @@ jobs:
 
       - name: Download original ZIP
         env:
-          RESOURCE_URL: ${{ inputs.resource_zip_url }}
+          RESOURCE_URL: ${{ inputs.resource_zip_url || 'https://github.com/tkiet9360-jpg/tori-nro-online/releases/download/tori-resources-v1/20261227-062257.1.zip' }}
         run: |
           curl --fail --location --retry 3 --retry-delay 5 "$RESOURCE_URL" -o /tmp/tori-original.zip
           unzip -tq /tmp/tori-original.zip
