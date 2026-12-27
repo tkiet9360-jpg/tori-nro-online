@@ -92,11 +92,13 @@ function readCount(reader, label) {
 }
 
 /**
- * Parses Service.updateMap(): command -28, subcommand 6 payload.
- * The command/subcommand bytes are not part of the supplied payload.
+ * Parses the full payload of Service.updateMap(): command -28,
+ * subcommand 6 followed by the map version and catalog fields.
  */
 export function parseMapCatalog(payload) {
   const reader = new ToriReader(payload);
+  const subcommand = reader.readU8();
+  if (subcommand !== 6) throw new Error(`Expected TORI map-catalog subcommand 6, got ${subcommand}`);
   const version = reader.readU8();
 
   const mapCount = readCount(reader, "map");
