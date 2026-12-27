@@ -33,7 +33,7 @@ async function serveResource(req, res, pathname) {
     res.writeHead(400).end('Bad asset path');
     return;
   }
-  if (!relative || relative.includes('\\0') || relative.includes('\\\\')) {
+  if (!relative || relative.includes('\0') || relative.includes('\\')) {
     res.writeHead(400).end('Bad asset path');
     return;
   }
@@ -97,12 +97,12 @@ server.on('upgrade', (req, socket, head) => {
     const url = new URL(req.url, 'http://localhost');
     pathname = url.pathname;
     if (pathname !== '/game') {
-      socket.write('HTTP/1.1 404 Not Found\\r\\n\\r\\n');
+      socket.write('HTTP/1.1 404 Not Found\r\n\r\n');
       socket.destroy();
       return;
     }
     if (GATEWAY_TOKEN && url.searchParams.get('token') !== GATEWAY_TOKEN) {
-      socket.write('HTTP/1.1 401 Unauthorized\\r\\n\\r\\n');
+      socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
       socket.destroy();
       return;
     }
