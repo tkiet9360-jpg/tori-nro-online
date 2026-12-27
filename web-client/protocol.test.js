@@ -1,0 +1,88 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { ToriProtocol } from "./protocol.js";
+
+const KEY = new TextEncoder().encode("rose");
+
+function xorFrame(command, payload, { special = false, cursor = 0 } = {}) {
+  const bytes = [];
+  let at = cursor;
+  const encode = (value) => {
+    const result = KEY[at] ^ (value & 255);
+    at = (at + 1) % KEY.length;
+    return result;
+  };
+  bytes.push(encode(command));
+  if (special) {
+    const size = payload.length;
+    for (const value of [size & 255, (size >>> 8) & 255, (size >>> 16) & 255]) {
+      bytes.push((encode(value) - 128) & 255);
+    }
+  } else {
+    bytes.push(encode((payload.length >>> 8) & 255));
+    bytes.push(encode(payload.length & 255));
+  }
+  for (const value of payload) bytes.push(encode(value));
+  return { bytes: new Uint8Array(bytes), next: at };
+}
+
+function handshakeFrame() {
+  const key = [...KEY];
+  const delta = key.map((value, i) => i === 0 ? value : value ^ key[i - 1]);
+  const payload = new Uint8Array([key.length, ...delta, 0, 0]);
+  return new Uint8Array([0xe5, payload.length >>> 8, payload.length & 255, ...payload]);
+}
+
+test("requests the original server key using command -27", () => {
+  const protocol = new ToriProtocol();
+  let sent;
+  protocol.requestKey((bytes) => { sent = bytes; });
+  assert.deepEqual([...sent], [0xe5, 0, 0]);
+});
+
+test("decodes the key handshake even when fragmented", () => {
+  let keyReady = false;
+  const protocol = new ToriProtocol({ onKey: (ready) => { keyReady = ready; } });
+  const frame = handshakeFrame();
+  protocol.feed(frame.slice(0, 1));
+  protocol.feed(frame.slice(1, 3));
+  assert.equal(keyReady, false);
+  protocol.feed(frame.slice(3));
+  assert.equal(keyReady, true);
+  assert.deepEqual([...protocol.key], [...KEY]);
+});
+
+test("decodes multiple ordinary packets with a continuous read cursor", () => {
+  const packets = [];
+  const protocol = new ToriProtocol({ onPacket: (packet) => packets.push(packet) });
+  protocol.feed(handshakeFrame());
+  const first = xorFrame(1, new Uint8Array([10, 20, 30]));
+  const second = xorFrame(2, new Uint8Array([40, 50]), { cursor: first.next });
+  const combined = new Uint8Array(first.bytes.length + second.bytes.length);
+  combined.set(first.bytes);
+  combined.set(second.bytes, first.bytes.length);
+  protocol.feed(combined);
+  assert.deepEqual(packets.map((p) => p.command), [-27, 1, 2]);
+  assert.deepEqual([...packets[1].payload], [10, 20, 30]);
+  assert.deepEqual([...packets[2].payload], [40, 50]);
+});
+
+test("decodes legacy three-byte server packet lengths", () => {
+  const packets = [];
+  const protocol = new ToriProtocol({ onPacket: (packet) => packets.push(packet) });
+  protocol.feed(handshakeFrame());
+  const payload = Uint8Array.from({ length: 260 }, (_, i) => i & 255);
+  const frame = xorFrame(-32, payload, { special: true });
+  protocol.feed(frame.bytes);
+  assert.equal(packets[1].command, -32);
+  assert.deepEqual(packets[1].payload, payload);
+});
+
+test("encodes client packets using a separate write cursor", () => {
+  const protocol = new ToriProtocol();
+  protocol.feed(handshakeFrame());
+  let sent;
+  protocol.send(7, new Uint8Array([1, 2, 3]), (bytes) => { sent = bytes; });
+  const expected = xorFrame(7, new Uint8Array([1, 2, 3]));
+  assert.deepEqual(sent, expected.bytes);
+});
