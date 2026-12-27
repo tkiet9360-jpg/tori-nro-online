@@ -588,26 +588,6 @@
               $("characterStatus").textContent = "Server đã tải nhân vật hiện có. Đang chờ dữ liệu bản đồ và trạng thái trong game.";
               log("Nhận gói -30/0: nhân vật " + character.name + " • ID " + character.charId + " • power " + character.power.toString());
             } else if (packet.command === -24) {
-              const mapInfo = parseMapInfo(packet.payload);
-              $("mapInfoStatus").textContent = mapInfo.mapName + " • Khu " + mapInfo.zoneId +
-                " • vị trí server " + mapInfo.player.x + ", " + mapInfo.player.y +
-                " • " + mapInfo.mobs.length + " quái • " + mapInfo.npcs.length + " NPC";
-              if (currentScene) {
-                currentScene.player = mapInfo.player;
-                desiredPosition = { ...mapInfo.player };
-                drawScene(currentScene);
-              }
-              $("entities").textContent = JSON.stringify({
-                mapInfo,
-                tileSetGroups: tileSet?.length ?? "chưa nhận",
-                originalBackgroundLayers: backgroundLayers
-              }, null, 2);
-              log("Nhận command -24: " + mapInfo.mapName + " • khu " + mapInfo.zoneId +
-                " • " + mapInfo.mobs.length + " quái • " + mapInfo.npcs.length + " NPC.");
-            } else if (packet.command === -28 && packet.payload[0] === 6) {
-              mapCatalog = parseMapCatalog(packet.payload);
-              showCatalog(mapCatalog);
-            } else if (packet.command === -24) {
               showMapInfo(parseMapInfo(packet.payload));
             } else if (packet.command === 10) {
               showScene(parseMapScene(packet.payload));
