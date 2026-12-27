@@ -16,7 +16,7 @@ Run:
 mvn -B -DskipTests package
 ```
 
-The packaged executable JAR is written to `target/tori-original-server-1.0.0-SNAPSHOT.jar` (the shaded artifact may be named with Maven's `-shaded` classifier depending on plugin output).
+The self-contained executable JAR is written to `target/tori-original-server-1.0.0-SNAPSHOT.jar`. GitHub Actions publishes it as the `tori-original-server` build artifact.
 
 ## Runtime requirements
 
