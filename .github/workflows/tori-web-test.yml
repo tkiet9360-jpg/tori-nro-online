@@ -5,12 +5,16 @@ on:
     paths:
       - 'web-client/**'
       - 'server.js'
+      - 'package.json'
+      - 'test/**'
       - '.github/workflows/tori-web-test.yml'
   pull_request:
     branches: [tori-foundation]
     paths:
       - 'web-client/**'
       - 'server.js'
+      - 'package.json'
+      - 'test/**'
       - '.github/workflows/tori-web-test.yml'
   workflow_dispatch:
 jobs:
@@ -21,8 +25,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Install gateway dependencies
+        run: npm install --no-audit --no-fund
       - name: Check gateway JavaScript syntax
         run: node --check server.js
+      - name: Test gateway health, authentication and binary relay
+        run: npm test
       - name: Test browser protocol and server-data parsers
         working-directory: web-client
         run: npm test
