@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ToriReader, parseMapCatalog, parseMapScene, parseTileSet } from "./server-data.js";
+import { ToriReader, parseMapCatalog, parseMapScene, parseTileSet, parseBgTemplateLayer } from "./server-data.js";
 
 function utf(value) {
   const bytes = [];
@@ -93,4 +93,17 @@ test("parses tile collision/type lookup tables", () => {
 test("rejects truncated map scene and tile-set packets", () => {
   assert.throws(() => parseMapScene(Uint8Array.from([1, 1, 0])), /truncated/i);
   assert.throws(() => parseTileSet(Uint8Array.from([1, 1, 0])), /truncated/i);
+});
+
+test("parses original background image layer placements", () => {
+  const bytes = [
+    0, 1, // one background image placement
+    ...i16(23), 2, ...i16(-4), ...i16(12),
+    2, 1, 3, 255, 4 // two tile coordinate pairs
+  ];
+  assert.deepEqual(parseBgTemplateLayer(Uint8Array.from(bytes)), [{
+    imageId: 23, layer: 2, dx: -4, dy: 12,
+    tiles: [{ x: 1, y: 3 }, { x: -1, y: 4 }]
+  }]);
+  assert.throws(() => parseBgTemplateLayer(Uint8Array.from([0, 1, 0])), /truncated/i);
 });
