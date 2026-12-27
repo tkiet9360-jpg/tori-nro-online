@@ -253,3 +253,19 @@ export function planBgImagePlacements(layers, tileSize = 24) {
     order
   }))).sort((a, b) => a.layer - b.layer || a.order - b.order);
 }
+
+
+/** Parses Service.getBgTemplate(): command -32 image bytes. */
+export function parseBgTemplateImage(payload) {
+  const reader = new ToriReader(payload);
+  const imageId = reader.readI16();
+  const byteLength = reader.readI32();
+  if (byteLength < 0 || byteLength > 16 * 1024 * 1024) {
+    throw new RangeError(`Invalid background image byte length: ${byteLength}`);
+  }
+  reader.require(byteLength);
+  const bytes = reader.bytes.slice(reader.offset, reader.offset + byteLength);
+  reader.offset += byteLength;
+  reader.assertDone();
+  return { imageId, bytes };
+}
