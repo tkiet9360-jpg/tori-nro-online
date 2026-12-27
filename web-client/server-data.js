@@ -297,6 +297,7 @@ export function parseSelfCharacterHeader(payload) {
   const subcommand = reader.readU8();
   if (subcommand !== 0) throw new Error(`Expected TORI self-character subcommand 0, got ${subcommand}`);
   const character = {
+    subcommand,
     charId: reader.readI32(),
     taskId: reader.readU8(),
     gender: reader.readU8(),
