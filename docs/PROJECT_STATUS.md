@@ -16,7 +16,8 @@ Last verified update: 2026-12-27
 
 ## Still incomplete
 
-- The 312 MB `res.zip` has not been inspected internally or installed into `java-server/res/`.
+- `imageCollision.zip` was inspected by filename listing: 161 PNG files are present. The Java loader confirms numeric filenames are per-map collision pixel images; pixel contents and full map-ID coverage remain unverified. See `docs/RESOURCE_ARCHIVE_INSPECTION.md`.
+- The four `x1.zip`–`x4.zip` archives have not been inspected internally; Dropbox text extraction rejects each because it exceeds 5 MB. Their full contents are not yet installed into `java-server/res/`.
 - The eight MySQL databases have not been created or imported.
 - The Java server has not been started against a real database and full resource tree.
 - The WebSocket gateway has not been deployed or connected to a running Java server.
