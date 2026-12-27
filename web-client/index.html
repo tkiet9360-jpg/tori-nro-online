@@ -214,7 +214,38 @@
       $("backgroundLayers").textContent = JSON.stringify(backgroundLayers, null, 2);
       log("Đã phân tích map template: " + scene.width + "×" + scene.height + ", " + scene.mobs.length + " quái, " + scene.npcs.length + " NPC.");
     };
+    const showMapInfo = (mapInfo) => {
+      currentMapInfo = mapInfo;
+      $("mapInfoStatus").textContent = "Map: " + mapInfo.mapName + " • ID " + mapInfo.mapTemplateId +
+        " • Hành tinh " + mapInfo.planetId + " • Khu " + mapInfo.zoneId +
+        " • vị trí server " + mapInfo.player.x + ", " + mapInfo.player.y;
+      $("mobCount").textContent = mapInfo.mobs.length;
+      $("npcCount").textContent = mapInfo.npcs.length;
+      if (currentScene) {
+        currentScene = { ...currentScene, player: mapInfo.player, waypoints: mapInfo.waypoints,
+          mobs: mapInfo.mobs, npcs: mapInfo.npcs, items: mapInfo.items,
+          backgroundItems: mapInfo.backgroundItems, effects: mapInfo.effects,
+          backgroundType: mapInfo.backgroundType, teleportType: mapInfo.teleportType,
+          doubleMap: mapInfo.doubleMap };
+        desiredPosition = { ...mapInfo.player };
+        drawScene(currentScene);
+      }
+      $("entities").textContent = JSON.stringify({
+        map: { mapTemplateId: mapInfo.mapTemplateId, mapName: mapInfo.mapName,
+          planetId: mapInfo.planetId, tileId: mapInfo.tileId, backgroundId: mapInfo.backgroundId,
+          mapType: mapInfo.mapType, zoneId: mapInfo.zoneId },
+        player: mapInfo.player, waypoints: mapInfo.waypoints, mobs: mapInfo.mobs,
+        npcs: mapInfo.npcs, items: mapInfo.items, backgroundItems: mapInfo.backgroundItems,
+        effects: mapInfo.effects, backgroundType: mapInfo.backgroundType,
+        teleportType: mapInfo.teleportType, doubleMap: mapInfo.doubleMap,
+        tileSetGroups: tileSet?.length ?? "chưa nhận",
+        originalBackgroundLayers: backgroundLayers
+      }, null, 2);
+      log("Đã nhận cập nhật map/zone -24: " + mapInfo.mapName + " • khu " + mapInfo.zoneId +
+        " • " + mapInfo.mobs.length + " quái • " + mapInfo.npcs.length + " NPC.");
+    };
     let currentScene = null;
+    let currentMapInfo = null;
     const bgImageCache = new Map();
     const bgImageObjectUrls = new Map();
     const requestedBgImages = new Set();
@@ -373,6 +404,7 @@
       characterSelectionRequested = false;
       createCharacterSent = false;
       currentScene = null;
+      currentMapInfo = null;
       desiredPosition = null;
       backgroundLayers = [];
       requestedBgImages.clear();
@@ -575,8 +607,11 @@
             } else if (packet.command === -28 && packet.payload[0] === 6) {
               mapCatalog = parseMapCatalog(packet.payload);
               showCatalog(mapCatalog);
+            } else if (packet.command === -24) {
+              showMapInfo(parseMapInfo(packet.payload));
             } else if (packet.command === 10) {
               showScene(parseMapScene(packet.payload));
+              if (currentMapInfo) showMapInfo(currentMapInfo);
             } else if (packet.command === -82) {
               tileSet = parseTileSet(packet.payload);
               log("Đã đọc tile set: " + tileSet.length + " nhóm.");
