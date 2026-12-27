@@ -113,14 +113,16 @@ public class Dragon {
         StringBuilder missing = new StringBuilder();
         for (String path : required) {
             File directory = new File(path);
-            if (!directory.isDirectory()) {
-                missing.append("\n - ").append(path);
+            File[] entries = directory.isDirectory() ? directory.listFiles() : null;
+            if (entries == null || entries.length == 0) {
+                missing.append("\n - ").append(path)
+                    .append(directory.isDirectory() ? " (empty or unreadable)" : " (missing)");
             }
         }
         if (missing.length() > 0) {
             throw new IllegalStateException(
-                "TORI resources are incomplete. Extract the original resource archive "
-                + "into java-server/ so these directories exist:" + missing
+                "TORI resources are incomplete. Extract the original resource archives "
+                + "into java-server/ and ensure these directories contain files:" + missing
             );
         }
     }
