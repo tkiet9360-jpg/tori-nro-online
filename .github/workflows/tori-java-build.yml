@@ -34,11 +34,16 @@ jobs:
           DB_PASSWORD: AppPass123456
           GATEWAY_TOKEN: ci-test-token
         run: |
+          set -eu
           sh -n deploy/mysql/init/01-create-schemas.sh
           if DB_USER='invalid-user' DB_PASSWORD=AppPass123 MYSQL_ROOT_PASSWORD=RootPass123 sh deploy/mysql/init/01-create-schemas.sh; then
             echo "Unsafe DB_USER unexpectedly passed validation" >&2
             exit 1
           fi
+          # Compose requires an env_file for the game service. Create a disposable
+          # CI-only file so validation does not depend on a developer's local .env.
+          trap 'rm -f .env' EXIT
+          printf 'MYSQL_ROOT_PASSWORD=%s\nDB_USER=%s\nDB_PASSWORD=%s\nGATEWAY_TOKEN=%s\n' "$MYSQL_ROOT_PASSWORD" "$DB_USER" "$DB_PASSWORD" "$GATEWAY_TOKEN" > .env
           docker compose config --quiet
       - name: Compile and package original server
         working-directory: java-server
