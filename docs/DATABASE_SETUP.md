@@ -81,5 +81,5 @@ Do not commit credentials into GitHub. The JDBC URL uses `jdbc:mysql://DB_HOST:D
 - The eight SQL dumps have been inspected but have not been imported into a live MySQL instance.
 - Full column-by-column SQL/Java compatibility has not yet been proven.
 - No live database connection or server startup test has been completed.
-- The resource archive has been inventoried, but the complete resource tree is not confirmed installed in `java-server/res/`.
+- The complete resource tree is now committed under `java-server/res/` on `tori-foundation`; the Java Docker image build passed in Actions run #21.
 - The WebSocket gateway and browser client are not yet verified as a playable end-to-end game.
