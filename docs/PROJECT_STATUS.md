@@ -41,3 +41,16 @@ Last verified update: 2026-12-27
 ## Project separation
 
 All TORI work remains on the `tori-foundation` branch. Do not modify `main` or the separate KIỆT WATCH project. Do not commit private SQL dumps, resource archives, or database credentials.
+
+
+## Latest verified browser hardening — 2026-12-27
+
+Commit `4446cebe69dd22a73c6ebfaac65dcd10b81fe3b2` on `tori-foundation`:
+
+- Corrected the map metadata/status markup so a literal escaped newline is no longer displayed.
+- Added authenticated-session and open-WebSocket guards to directional movement and keyboard movement.
+- Existing held-movement startup and disconnect cleanup are retained.
+- GitHub Actions run #86, **TORI browser and gateway checks**, completed successfully.
+- GitHub Actions run #39, **Publish TORI browser test page**, completed successfully.
+
+This confirms CI and static-page publication only. It does not verify a live Java server, database, gateway-to-server connection, login, or gameplay.
