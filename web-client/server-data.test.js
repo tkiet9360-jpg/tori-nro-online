@@ -1,4 +1,5 @@
 import test from "node:test";
+import { buildMovePayload } from "./bootstrap.js";
 import assert from "node:assert/strict";
 import { ToriReader, parseMapCatalog, parseMapScene, parseTileSet, parseBgTemplateLayer, parseBgTemplateImage, planBgImagePlacements, parseServerDialog } from "./server-data.js";
 
@@ -135,4 +136,10 @@ test("parses original background image response bytes", () => {
 test("decodes server OK-dialog strings using Java modified UTF", () => {
   assert.equal(parseServerDialog(Uint8Array.from(utf("Sai tài khoản hoặc mật khẩu"))), "Sai tài khoản hoặc mật khẩu");
   assert.throws(() => parseServerDialog(Uint8Array.from([0, 4, 65])), /truncated/i);
+});
+
+test("builds the original -7 movement payload with signed short coordinates", () => {
+  assert.deepEqual([...buildMovePayload({ type: 0, x: 180, y: 384 })], [0, 0, 180, 1, 128]);
+  assert.deepEqual([...buildMovePayload({ type: 1, x: -1, y: -32768 })], [1, 255, 255, 128, 0]);
+  assert.throws(() => buildMovePayload({ type: 0, x: 32768, y: 0 }), /signed 16-bit/);
 });
