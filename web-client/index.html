@@ -182,9 +182,13 @@
       $("tileCount").textContent = scene.tiles.length;
       $("mobCount").textContent = scene.mobs.length;
       $("npcCount").textContent = scene.npcs.length;
-      moveEnabled(true);
-      $("moveStatus").textContent = "Đã nhận dữ liệu map. Chạm vào bản đồ hoặc dùng phím điều hướng để gửi tọa độ di chuyển.";
-      $("mapMeta").textContent = "Kích thước " + scene.width + " × " + scene.height + " • tile " + scene.tileSize + "px • vị trí nhân vật " + scene.player.x + ", " + scene.player.y;
+      const canControl = Boolean(loginAccepted && socket && socket.readyState === WebSocket.OPEN);
+      moveEnabled(canControl);
+      $("moveStatus").textContent = canControl
+        ? "Đã nhận map và phiên đăng nhập. Chạm bản đồ hoặc giữ nút điều hướng để gửi di chuyển."
+        : "Đã nhận dữ liệu map, nhưng chưa có phiên đăng nhập hoạt động nên điều khiển đang khóa.";
+      $("mapMeta").textContent = (currentMapInfo ? "Map " + currentMapInfo.mapName + " • khu " + currentMapInfo.zoneId + " • " : "") +
+        "Kích thước " + scene.width + " × " + scene.height + " • tile " + scene.tileSize + "px • vị trí nhân vật " + scene.player.x + ", " + scene.player.y;
       const grid = $("map");
       grid.style.gridTemplateColumns = "repeat(" + scene.width + ", minmax(16px, 1fr))";
       const fragment = document.createDocumentFragment();
@@ -219,6 +223,8 @@
       $("mapInfoStatus").textContent = "Map: " + mapInfo.mapName + " • ID " + mapInfo.mapTemplateId +
         " • Hành tinh " + mapInfo.planetId + " • Khu " + mapInfo.zoneId +
         " • vị trí server " + mapInfo.player.x + ", " + mapInfo.player.y;
+      $("mapMeta").textContent = "Map " + mapInfo.mapName + " • khu " + mapInfo.zoneId +
+        " • template " + mapInfo.mapTemplateId + " • vị trí " + mapInfo.player.x + ", " + mapInfo.player.y;
       $("mobCount").textContent = mapInfo.mobs.length;
       $("npcCount").textContent = mapInfo.npcs.length;
       if (currentScene) {
@@ -318,7 +324,7 @@
       if (!enabled) stopMoving();
     };
     const sendMoveTo = (x, y) => {
-      if (!protocol || !socket || socket.readyState !== WebSocket.OPEN || !currentScene) return;
+      if (!protocol || !socket || socket.readyState !== WebSocket.OPEN || !loginAccepted || !currentScene) return;
       const maxX = currentScene.width * (currentScene.tileSize || 24) - 1;
       const maxY = currentScene.height * (currentScene.tileSize || 24) - 1;
       const targetX = Math.max(0, Math.min(Math.min(32767, maxX), Math.round(x)));
@@ -430,6 +436,7 @@
       $("mobCount").textContent = "0";
       $("npcCount").textContent = "0";
       $("mapMeta").textContent = "Chưa nhận dữ liệu bản đồ.";
+      $("mapInfoStatus").textContent = "Chưa nhận cập nhật map/zone.";
       $("entities").textContent = "Chưa có dữ liệu.";
       $("backgroundLayers").textContent = "Chưa nhận metadata ảnh nền.";
       $("renderStatus").textContent = "Chờ dữ liệu map và ảnh tài nguyên.";
