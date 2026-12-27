@@ -4,11 +4,15 @@ on:
     branches: [tori-foundation]
     paths:
       - 'java-server/**'
+      - '.dockerignore'
+      - 'docker-compose.yml'
       - '.github/workflows/tori-java-build.yml'
   pull_request:
     branches: [tori-foundation]
     paths:
       - 'java-server/**'
+      - '.dockerignore'
+      - 'docker-compose.yml'
       - '.github/workflows/tori-java-build.yml'
   workflow_dispatch:
 jobs:
@@ -30,3 +34,7 @@ jobs:
           name: tori-original-server
           path: java-server/target/tori-original-server-1.0.0-SNAPSHOT.jar
           if-no-files-found: error
+      - name: Build Java server container
+        run: docker build --tag tori-java-server:test --file java-server/Dockerfile .
+      - name: Build WebSocket gateway container
+        run: docker build --tag tori-web-gateway:test --file deploy/gateway.Dockerfile .
