@@ -83,3 +83,16 @@ Do not commit credentials into GitHub. The JDBC URL uses `jdbc:mysql://DB_HOST:D
 - No live database connection or server startup test has been completed.
 - The complete resource tree is now committed under `java-server/res/` on `tori-foundation`; the Java Docker image build passed in Actions run #21.
 - The WebSocket gateway and browser client are not yet verified as a playable end-to-end game.
+
+## Docker Compose import helper
+
+The deployment branch now includes a guarded first-initialization importer:
+
+- Put the eight original files named above in the local `deploy/mysql/dumps/` folder.
+- Keep that folder private; do not commit the SQL dumps.
+- `docker-compose.yml` mounts it read-only at `/opt/tori-sql`.
+- MySQL initialization first creates the eight schemas, then `02-import-original-dumps.sh` verifies that all eight non-empty files exist and imports each file into the schema with the matching name.
+- If even one dump is missing, initialization stops with an explicit error instead of leaving apparently-ready empty schemas.
+- MySQL's official image runs initialization scripts only when its data directory is empty. If the named Docker volume already contains a database, adding dumps later will not automatically import them. Back up existing data before intentionally recreating a test volume.
+
+This helper is prepared in GitHub; the original SQL dumps are still not present in the repository and no live import has been performed.
