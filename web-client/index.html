@@ -87,6 +87,13 @@
         <canvas id="sceneCanvas" width="240" height="240" aria-label="Sơ đồ tile và vị trí thực thể"></canvas>
       </div>
       <div class="muted">🟡 Nhân vật • 🔴 Quái • 🔵 NPC • Ảnh nền lấy từ res/x1/bgItem</div>
+      <div class="muted">Điều khiển thử (gửi lệnh di chuyển tới server):</div>
+      <div id="movePad" style="display:grid;grid-template-columns:repeat(3,58px);gap:6px;justify-content:center;margin:12px auto">
+        <span></span><button type="button" data-move="up" disabled>▲</button><span></span>
+        <button type="button" data-move="left" disabled>◀</button><button type="button" data-move="down" disabled>▼</button><button type="button" data-move="right" disabled>▶</button>
+      </div>
+      <p id="moveStatus" class="muted">Điều khiển sẽ bật khi nhận dữ liệu nhân vật trong bản đồ.</p>
+      
       <p id="renderStatus" class="muted">Chờ dữ liệu map và ảnh tài nguyên.</p>
     </section>
     <section class="panel">
@@ -112,7 +119,7 @@
   </section>
   <script type="module">
     import { ToriProtocol } from "./protocol.js";
-    import { sendClientInfo, sendLogin, sendCreateCharacter } from "./bootstrap.js";
+    import { sendClientInfo, sendLogin, sendCreateCharacter, sendMove } from "./bootstrap.js";
     import { parseMapCatalog, parseMapScene, parseTileSet, parseBgTemplateLayer, parseBgTemplateImage, planBgImagePlacements, parseServerDialog } from "./server-data.js";
     const $ = (id) => document.getElementById(id);
     let socket = null;
@@ -145,6 +152,8 @@
       $("tileCount").textContent = scene.tiles.length;
       $("mobCount").textContent = scene.mobs.length;
       $("npcCount").textContent = scene.npcs.length;
+      moveEnabled(true);
+      $("moveStatus").textContent = "Đã nhận dữ liệu map. Chạm vào bản đồ hoặc dùng phím điều hướng để gửi tọa độ di chuyển.";
       $("mapMeta").textContent = "Kích thước " + scene.width + " × " + scene.height + " • tile " + scene.tileSize + "px • vị trí nhân vật " + scene.player.x + ", " + scene.player.y;
       const grid = $("map");
       grid.style.gridTemplateColumns = "repeat(" + scene.width + ", minmax(16px, 1fr))";
@@ -239,6 +248,38 @@
       marker(scene.player, "#ffd166", 6, "YOU");
       $("renderStatus").textContent = "Ảnh nền gốc: " + ready + "/" + placedBackgrounds.length + " vị trí đã ghép • " + pending + " đang tải • " + missing + " ảnh lỗi. Chưa vẽ atlas tile/nhân vật vì chưa xác minh được ánh xạ sprite gốc.";
     };
+    const moveStep = 32;
+    const moveEnabled = (enabled) => {
+      document.querySelectorAll("[data-move]").forEach((button) => { button.disabled = !enabled; });
+    };
+    const sendMoveTo = (x, y) => {
+      if (!protocol || !socket || socket.readyState !== WebSocket.OPEN || !currentScene) return;
+      const targetX = Math.max(0, Math.min(32767, Math.round(x)));
+      const targetY = Math.max(0, Math.min(32767, Math.round(y)));
+      try {
+        sendMove(protocol, (bytes) => socket.send(bytes), { type: 0, x: targetX, y: targetY });
+        $("moveStatus").textContent = "Đã gửi lệnh di chuyển tới " + targetX + ", " + targetY + ". Chờ server cập nhật vị trí.";
+        log("Gửi move -7 tới (" + targetX + ", " + targetY + ").");
+      } catch (error) {
+        $("moveStatus").textContent = "Không gửi được lệnh di chuyển: " + error.message;
+      }
+    };
+    document.querySelectorAll("[data-move]").forEach((button) => {
+      button.addEventListener("click", () => {
+        if (!currentScene) return;
+        const p = currentScene.player;
+        const direction = button.dataset.move;
+        sendMoveTo(p.x + (direction === "right" ? moveStep : direction === "left" ? -moveStep : 0),
+          p.y + (direction === "down" ? moveStep : direction === "up" ? -moveStep : 0));
+      });
+    });
+    $("sceneCanvas").addEventListener("click", (event) => {
+      if (!currentScene) return;
+      const rect = event.currentTarget.getBoundingClientRect();
+      const scaleX = event.currentTarget.width / rect.width;
+      const scaleY = event.currentTarget.height / rect.height;
+      sendMoveTo((event.clientX - rect.left) * scaleX, (event.clientY - rect.top) * scaleY);
+    });
     const disconnect = () => {
       if (socket) socket.close();
       socket = null;
@@ -248,6 +289,8 @@
       loginAccepted = false;
       characterSelectReady = false;
       $("requestCharacters").disabled = true;
+      moveEnabled(false);
+      $("moveStatus").textContent = "Chưa nhận dữ liệu nhân vật trong bản đồ.";
       $("characterStatus").textContent = "Chưa nhận trạng thái chọn nhân vật.";
       $("createCharacterPanel").hidden = true;
       $("createCharacterButton").disabled = true;
