@@ -50,6 +50,6 @@ The new `web-client/bootstrap.js` module implements only the two verified payloa
 
 ## Browser-side server-data decoder
 
-`web-client/server-data.js` now implements a bounds-checked Java `DataInputStream` reader and parses the exact payload emitted by `Service.updateMap()` (command `-28`, subcommand `6`): map-name list, NPC templates and their nested menu strings, and mob templates. Java modified UTF-8 is decoded explicitly, including NUL and UTF-16 surrogate pairs. Truncated packets, malformed strings, unreasonable counts, and unexpected trailing bytes are rejected rather than silently producing partial game data.
+`web-client/server-data.js` now implements a bounds-checked Java `DataInputStream` reader and parses the full payload emitted by `Service.updateMap()` (command `-28`, subcommand `6` included): map-name list, NPC templates and their nested menu strings, and mob templates. Java modified UTF-8 is decoded explicitly, including NUL and UTF-16 surrogate pairs. Truncated packets, malformed strings, unreasonable counts, and unexpected trailing bytes are rejected rather than silently producing partial game data.
 
 This packet contains only catalog/template metadata. It does **not** contain map tile geometry, collision images, NPC positions, or the live zone state; those are separate protocol/resource paths and remain to be implemented.
