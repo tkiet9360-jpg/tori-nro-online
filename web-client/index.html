@@ -50,6 +50,8 @@
     <input id="loginPassword" type="password" autocomplete="current-password">
     <button id="loginButton" disabled>Gửi đăng nhập</button>
     <p id="loginStatus" class="muted">Chờ bắt tay và gửi thông tin Client hợp lệ.</p>
+    <button id="requestCharacters" class="secondary" disabled>Yêu cầu chọn nhân vật</button>
+    <p id="characterStatus" class="muted">Chưa nhận trạng thái chọn nhân vật.</p>
   </section>
   <section class="panel">
     <h2>Tổng quan dữ liệu nhận được</h2>
@@ -231,6 +233,10 @@
       if (protocol) protocol.reset();
       handshakeReady = false;
       clientInfoSent = false;
+      loginAccepted = false;
+      characterSelectReady = false;
+      $("requestCharacters").disabled = true;
+      $("characterStatus").textContent = "Chưa nhận trạng thái chọn nhân vật.";
       $("loginButton").disabled = true;
       $("loginPassword").value = "";
       $("sendClientInfo").disabled = true;
@@ -284,6 +290,20 @@
         log("Client info error: " + error.message);
       }
     });
+    const loginState = $("loginStatus");
+    let loginAccepted = false;
+    let characterSelectReady = false;
+    const requestCharacterSelection = () => {
+      if (!protocol || !socket || socket.readyState !== WebSocket.OPEN || !loginAccepted) return;
+      try {
+        protocol.send(-28, Uint8Array.of(13), (bytes) => socket.send(bytes));
+        loginState.textContent = "Đã yêu cầu dữ liệu chọn nhân vật từ server.";
+        log("Đã gửi command -28/13 để yêu cầu chọn nhân vật.");
+      } catch (error) {
+        loginState.textContent = "Không gửi được yêu cầu chọn nhân vật: " + error.message;
+      }
+    };
+    $("requestCharacters").addEventListener("click", requestCharacterSelection);
     $("loginButton").addEventListener("click", () => {
       if (!protocol || !handshakeReady || !clientInfoSent || !socket || socket.readyState !== WebSocket.OPEN) return;
       const username = $("loginUser").value.trim();
@@ -316,7 +336,20 @@
         onPacket: (packet) => {
           log("Nhận command " + packet.command + " • payload " + packet.payload.length + " byte");
           try {
-            if (packet.command === -28 && packet.payload[0] === 6) {
+            if (packet.command === -26) {
+              const message = new TextDecoder().decode(packet.payload.slice(2));
+              loginState.textContent = "Server thông báo: " + message;
+              log("Server dialog (-26): " + message);
+            } else if (packet.command === 4 && clientInfoSent) {
+              loginAccepted = true;
+              $("requestCharacters").disabled = false;
+              loginState.textContent = "Server đã vào nhánh sau đăng nhập. Có thể yêu cầu chọn nhân vật.";
+              log("Nhận command 4 (updateVersion) sau đăng nhập; bật yêu cầu chọn nhân vật.");
+            } else if (packet.command === 2 && loginAccepted) {
+              characterSelectReady = true;
+              $("characterStatus").textContent = "Server đã gửi tín hiệu mở màn hình chọn/tạo nhân vật (command 2).";
+              log("Đã nhận command 2: initSelectChar.");
+            } else if (packet.command === -28 && packet.payload[0] === 6) {
               mapCatalog = parseMapCatalog(packet.payload);
               showCatalog(mapCatalog);
             } else if (packet.command === 10) {
