@@ -1,7 +1,7 @@
 import test from "node:test";
 import { buildMovePayload } from "./bootstrap.js";
 import assert from "node:assert/strict";
-import { ToriReader, parseMapCatalog, parseMapScene, parseTileSet, parseBgTemplateLayer, parseBgTemplateImage, planBgImagePlacements, parseServerDialog, parseSelfCharacterHeader } from "./server-data.js";
+import { ToriReader, parseMapCatalog, parseMapScene, parseTileSet, parseBgTemplateLayer, parseBgTemplateImage, planBgImagePlacements, parseServerDialog, parseSelfCharacterHeader, parseMapInfo } from "./server-data.js";
 
 function utf(value) {
   const bytes = [];
@@ -84,6 +84,31 @@ test("parses the original map scene packet including mobs and NPCs", () => {
   assert.equal(scene.npcs[0].templateId, 2);
   assert.equal(scene.backgroundType, 4);
   assert.equal(scene.doubleMap, false);
+});
+
+test("parses command -24 map identity, zone and live entities", () => {
+  const bytes = [
+    12, 1, 3, 4, 2, ...utf("Thung lũng"), 7,
+    ...i16(180), ...i16(360),
+    1, ...i16(10), ...i16(20), ...i16(300), ...i16(320), 1, 0, ...utf("Lối ra"),
+    0, // mobs
+    0, // reserved entities
+    1, 2, ...i16(420), ...i16(240), 5, ...i16(88), // NPC
+    0, // items
+    1, ...i16(9), ...i16(48), ...i16(72), // background item
+    0, // effects
+    6, 1, 0 // background type, teleport type, not double
+  ];
+  const map = parseMapInfo(Uint8Array.from(bytes));
+  assert.equal(map.mapTemplateId, 12);
+  assert.equal(map.mapName, "Thung lũng");
+  assert.equal(map.zoneId, 7);
+  assert.deepEqual(map.player, { x: 180, y: 360 });
+  assert.equal(map.waypoints[0].name, "Lối ra");
+  assert.equal(map.npcs[0].templateId, 5);
+  assert.deepEqual(map.backgroundItems, [{ id: 9, x: 48, y: 72 }]);
+  assert.equal(map.backgroundType, 6);
+  assert.throws(() => parseMapInfo(Uint8Array.from([12])), /truncated/i);
 });
 
 test("parses tile collision/type lookup tables", () => {
