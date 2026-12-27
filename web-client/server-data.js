@@ -85,6 +85,14 @@ export class ToriReader {
   }
 }
 
+/** Decode Service.startOKDlg(): a single Java writeUTF string. */
+export function parseServerDialog(payload) {
+  const reader = new ToriReader(payload);
+  const message = reader.readModifiedUtf();
+  reader.assertDone();
+  return message;
+}
+
 function readCount(reader, label) {
   const count = reader.readU8();
   if (count > 250) throw new RangeError(`Unreasonable ${label} count: ${count}`);
