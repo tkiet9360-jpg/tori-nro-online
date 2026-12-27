@@ -7,16 +7,10 @@ import java.sql.SQLException;
 /**
  * Environment-based MySQL connections for the eight original TORI schemas.
  *
- * Required environment variables:
- *   DB_HOST, DB_USER, DB_PASSWORD
- * Optional:
- *   DB_PORT (defaults to 3306)
- *
- * Credentials must be configured by the hosting platform and must never be
- * committed to the repository.
+ * Required: DB_HOST, DB_USER, DB_PASSWORD
+ * Optional: DB_PORT (defaults to 3306)
  */
 public class MySQL {
-
     private final Connection conn;
     private static final Object LOCK = new Object();
 
@@ -28,7 +22,7 @@ public class MySQL {
     public MySQL(String host, String database, String user, String pass) throws SQLException {
         synchronized (LOCK) {
             String url = String.format(
-                "jdbc:mysql://%s:%s/%s?useUnicode=true&characterEncoding=UTF-8",
+                "jdbc:mysql://%s:%s/%s?useUnicode=true&characterEncoding=UTF-8&useSSL=false&serverTimezone=UTC",
                 host, DB_PORT, database
             );
             this.conn = DriverManager.getConnection(url, user, pass);
