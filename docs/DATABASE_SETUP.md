@@ -1,10 +1,10 @@
 # TORI database setup and connection plan
 
-Last source audit: 2026-12-27. This document distinguishes database names declared in Java from SQL dump files actually present in GitHub.
+Last source audit: 2026-12-27. This document distinguishes files committed to GitHub from the separate source archive supplied for inspection.
 
-## Verified database names
+## Eight database schemas
 
-`java-server/src/dragon/server/MySQL.java` declares these eight schema connections:
+`java-server/src/dragon/server/MySQL.java` declares these schema connections:
 
 - `ae_data` — `createData1()`
 - `ae_game` — `createData2()`
@@ -15,23 +15,44 @@ Last source audit: 2026-12-27. This document distinguishes database names declar
 - `ae_effect` — `createData7()`
 - `ae_game2` — `createData8()`
 
-The existence of these connection methods does not prove that the schemas have been created or populated. A source review confirmed these call sites and table uses so far:
+The Java code expects all eight schemas to be available. Their existence in source code does not prove that a live database has been created, imported, or tested.
 
-- `ae_data`: `GameData.java` loads game definitions including `exps`, `maptemplate`, `npctemplate`, `mobtemplate`, `skill`, `skilltemplate`, `itemtemplate`, `shop`, `task`, `chartemplate`, `radatemplate`, `smallimage`, `part`, `skillpaint`, and other static game-data tables.
-- `ae_game`: `Controller.java` queries `users` during login.
-- `ae_player`: player records and related tables are queried/updated, including `duahaus`, `arritembags`, `arritemboxs`, `arritemmores`, `magictrees`, `arrfriends`, `arramus`, `petzs`, `arrtasks`, `arrtexttime`, `clan`, `rank`, `giftcode`, and `arrkygui`.
-- `ae_lucky`: `LuckyRoundNew.java` reads and writes `listwin`.
-- `ae_option`: login/character creation and server initialization use `options`.
-- `ae_effect`: login and character state use `effchar`.
-- `ae_rank`: `SuperRank.java` reads, deletes, and inserts rows in `superrank`. The insert statement references `playerId`, `cName`, `charID`, `rank`, `cgender`, `cPower`, `headID`, `bodyID`, `legID`, `bag`, `headICON`, `cHPfull`, `cMPfull`, `cDamfull`, `cDeffull`, `cCriticalfull`, `cDefPercentfull`, `cMissPercentfull`, `suckHPGoc`, `suckKIGoc`, `skills`, and `ngoc`.
+## SQL archive inspected
 
-`ae_game2` is declared by `createData8()`, but no call site has been confirmed in the source files reviewed so far. Do not infer its tables from the schema name. This table list is a partial source-derived inventory, not a complete schema definition. A full table/column inventory still requires reviewing every SQL statement and the original schema definitions.
+The separate user-supplied `SRC TORI.zip` archive was inspected on 2026-12-27. It contains eight SQL dumps at its `SRC TORI/` root:
 
-## SQL dump availability — important
+| Dump | CREATE TABLE statements | INSERT statements |
+|---|---:|---:|
+| `ae_data.sql` | 33 | 78 |
+| `ae_effect.sql` | 1 | 1 |
+| `ae_game.sql` | 1 | 1 |
+| `ae_game2.sql` | 1 | 0 |
+| `ae_lucky.sql` | 1 | 1 |
+| `ae_option.sql` | 1 | 1 |
+| `ae_player.sql` | 15 | 11 |
+| `ae_rank.sql` | 1 | 0 |
+| **Total** | **54** | **93** |
 
-**No SQL dump files are currently present in the `tori-foundation` GitHub branch.** The recursive repository tree contains no `.sql`, `.sql.gz`, `.dump`, or `.bak` files. The supplied resource ZIP was also inspected separately and did not contain database dumps.
+These are SQL statement counts, not inserted row counts. The archive passed the ZIP integrity check. SQL files decoded as UTF-8. The SQL dumps are not committed to this repository; keep them private and do not upload raw database dumps or resource archives to the public repository.
 
-An earlier version of this document claimed that eight matching SQL dumps, 54 `CREATE TABLE` statements, and 93 `INSERT` statements had been supplied. That claim is not supported by the files currently available and has been removed. Do not create empty or fabricated tables and treat them as recovered original data.
+The `ae_game2` dump creates `luyentap`. The supplied source archive's `LuyenTap.java` reads, deletes, and inserts records in this table. Its lack of initial INSERT statements is not by itself an error: the game code can populate it at runtime. Likewise, `ae_rank.sql` creates `superrank`, which `SuperRank.java` reads and rewrites; its dump has no initial INSERT statements.
+
+## Source-to-schema checks completed
+
+- `ae_data`: the 33 table names in the dump correspond to the static game-data tables loaded by `GameData.java` in the reviewed source, including `exps`, `maptemplate`, `npctemplate`, `mobtemplate`, `skill`, `skilltemplate`, `itemoptiontemplate`, `itemtemplate`, `shop`, `flags`, `monkeys`, `head`, `caption`, `task`, `bagimage`, `chartemplate`, `radatemplate`, `dartinfo`, `arrow`, `effectcharpaint`, `smallimage`, `part`, `skillpaint`, `archivement`, `effectdata`, `mobdata`, `bgitem`, `fhead`, `taskeveryday`, `taskclaneveryday`, and `taskdanhhieu`.
+- `ae_game`: `users` is used for account login and account-state updates.
+- `ae_player`: reviewed code uses player-state tables including `duahaus`, `arritembags`, `arritemboxs`, `arritemmores`, `magictrees`, `arrfriends`, `arramus`, `petzs`, `arrtasks`, `arrtexttime`, `clan`, `rank`, `giftcode`, and `arrkygui`. The dump also contains `arrays`; its complete call-site/column audit remains outstanding.
+- `ae_option`: `options` is read during login/server initialization and updated for character state.
+- `ae_effect`: `effchar` stores character effect data.
+- `ae_lucky`: `listwin` is read and rewritten by `LuckyRoundNew.java`.
+- `ae_rank`: `superrank` is read and rewritten by `SuperRank.java`.
+- `ae_game2`: `luyentap` is read and rewritten by `LuyenTap.java`.
+
+This is a source-to-table-name audit, not a complete column-by-column compatibility proof. The full Java project still needs a systematic SQL placeholder, column, type, index, and foreign-key review before production use.
+
+## Repository availability
+
+The SQL dumps above were found in the separate `SRC TORI.zip` supplied for inspection. They are not present in the `tori-foundation` GitHub tree. The earlier resource-only archive also did not contain SQL dumps. Do not confuse the absence of SQL files in GitHub with the presence of the dumps in the later `SRC TORI.zip`.
 
 ## Java connection settings
 
@@ -42,19 +63,23 @@ The `dragon.server.MySQL` class reads these environment variables:
 - `DB_USER`
 - `DB_PASSWORD`
 
-Do not commit credentials into GitHub. The JDBC URL uses `jdbc:mysql://DB_HOST:DB_PORT/schema` with UTF-8 settings. The project declares MySQL Connector/J 5.1.23 and Java 8; runtime compatibility with the selected database service remains untested.
+Do not commit credentials into GitHub. The JDBC URL uses `jdbc:mysql://DB_HOST:DB_PORT/schema` with UTF-8 settings. The project declares MySQL Connector/J 5.1.23 and Java 8. Compatibility with a selected database service remains untested.
 
-## Safe next steps
+## Safe import and validation sequence
 
-1. Locate the original SQL exports or an accessible original MySQL server. Check the source project, hosting backup, old computer, or the person who supplied the game files.
-2. If the original database is still running and you have authorized access, create private logical backups with `mysqldump`. MySQL documents that dumps contain SQL statements for recreating database objects and data; restore them with the `mysql` client. See the [MySQL dump documentation](https://dev.mysql.com/doc/refman/8.0/en/mysqldump.html).
-3. Inspect the dump files and confirm their schema/table names before importing. Use a fresh, private database instance; never import into unrelated production data.
-4. Verify all required tables and columns against the Java queries.
-5. Only after database import and resource installation should the Java server be started and tested on TCP port `14445`.
+1. Keep the original SQL dumps private and make an untouched backup copy.
+2. Create a new, dedicated MySQL instance and eight empty schemas with names matching the Java connection configuration.
+3. Import each dump only into its matching schema: `ae_data.sql` to `ae_data`, and so on. Never import into unrelated or production data.
+4. Review the import log for errors, then compare actual table and column definitions with every Java query/update statement.
+5. Configure `DB_HOST`, `DB_PORT`, `DB_USER`, and `DB_PASSWORD` as deployment secrets, not source files.
+6. Install the complete resource tree at `java-server/res/` without changing original asset paths.
+7. Build with the project's Java 8/Maven setup, start the server on TCP port `14445`, and inspect startup logs.
+8. Only after the Java server starts reliably should the WebSocket gateway and browser client be connected and tested end to end.
 
 ## Current limitations
 
-- No original SQL schema/data backup is currently available in this repository or the inspected ZIP.
-- No database has been created or imported.
-- The Java server has not been started against a real database and complete resource tree.
-- The WebSocket gateway is a binary relay; it does not implement game rules or a playable browser client.
+- The eight SQL dumps have been inspected but have not been imported into a live MySQL instance.
+- Full column-by-column SQL/Java compatibility has not yet been proven.
+- No live database connection or server startup test has been completed.
+- The resource archive has been inventoried, but the complete resource tree is not confirmed installed in `java-server/res/`.
+- The WebSocket gateway and browser client are not yet verified as a playable end-to-end game.
