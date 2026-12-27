@@ -2,39 +2,35 @@
 
 Last verified update: 2026-12-27
 
-## Verified source and assets
+## Verified source, resources, and build
 
-- Original Java server source is present in the project; entry point: `dragon.server.Dragon`.
+- Original Java server source is present; entry point: `dragon.server.Dragon`.
 - Original server TCP port: `14445`.
-- Java 8/Maven build succeeded in an earlier GitHub Actions run; this does not establish that the server starts with a live database and complete resources.
-- MySQL connection settings are externalized through `DB_HOST`, `DB_PORT`, `DB_USER`, and `DB_PASSWORD`.
+- The complete original resource pack is committed under `java-server/res/` on `tori-foundation`.
+- GitHub Actions Java server build #21 (commit `d633931df70eea6bc7c62c286beb33bb7241c050`) completed successfully.
+- All seven build steps passed, including Maven packaging, runnable JAR upload, Java server Docker image build, and WebSocket gateway Docker image build.
+- The eight SQL dumps were inspected in the separate `SRC TORI.zip` archive: 54 CREATE TABLE statements and 93 INSERT statements across eight schemas. The dumps are not committed to GitHub and have not been imported into a live database.
 - The Java source declares eight schemas: `ae_data`, `ae_game`, `ae_player`, `ae_rank`, `ae_lucky`, `ae_option`, `ae_effect`, and `ae_game2`.
-- A separate user-supplied `SRC TORI.zip` was inspected and found to contain eight matching SQL dumps, 54 CREATE TABLE statements, and 93 INSERT statements. The dumps are not committed to GitHub. See `docs/DATABASE_SETUP.md`.
-- The source archive confirms `ae_game2.luyentap` is used by `LuyenTap.java`.
-- The resource archive was inventoried separately; inventory does not mean the resources are installed in the runtime directory.
-- Browser protocol bootstrap and server-data decoders exist in `web-client/`.
-- The browser decoder now handles the map catalog (`-28`, subcommand `6`), full map-scene packet (`10`), and tile type/index lookup packet (`-82`).
-- GitHub Actions run [#16](https://github.com/tkiet9360-jpg/tori-nro-online/actions/runs/52058272998) passed after the map-scene and tile-set decoder tests were added. This validates packet parsing fixtures, not a live server session or gameplay.
+- Browser protocol bootstrap and server-data decoders exist in `web-client/`; tests cover selected packet parsing, including map catalog, map scene, and tile lookup packets.
 
 ## Not yet completed or verified
 
-- No SQL dump has been imported into a live MySQL instance.
+- The eight SQL dumps have not been imported into a live MySQL instance.
 - Full column-by-column SQL compatibility with every Java query and update remains to be audited.
 - No live database connection test has been completed.
-- The Java server has not been started against the imported database and complete resource tree.
-- The resource tree is not confirmed installed at `java-server/res/`.
+- The Java server has not been started against the imported database and committed resource tree.
 - The WebSocket gateway has not been verified against a running Java server.
-- The browser client is not yet a playable end-to-end game. Login, character creation/selection, original map/sprite rendering, movement, combat, inventory, and chat still require implementation and live testing.
-- No deployed WebSocket gateway, running Java server, imported MySQL schemas, or confirmed `java-server/res/` installation is available. The map packets can now be decoded in tests, but there is not yet a live map session to render.
+- No persistent host is configured; no live Java server, MySQL database, or WebSocket endpoint is currently confirmed.
+- The browser client is not yet a playable end-to-end game. Login, character creation/selection, complete original map/sprite rendering, movement, combat, inventory, and chat still require implementation and live testing.
 
 ## Required completion order
 
-1. Finish the SQL column/type/query audit.
-2. Import the eight dumps into a private, dedicated MySQL instance and verify every import.
-3. Install and validate the original resource tree without replacing assets or changing paths.
-4. Build and start the Java server; fix startup/runtime errors based on actual logs.
+1. Select a persistent host that supports Docker, Java, MySQL, and WebSocket traffic.
+2. Create a private MySQL instance and import each of the eight original SQL dumps into its matching schema.
+3. Complete the SQL column/type/query audit and verify database connectivity.
+4. Start the Java server with the committed resource tree; fix startup/runtime errors based on actual logs.
 5. Connect and test the WebSocket gateway.
-6. Implement the browser client against the real game protocol, then test login and gameplay end to end.
+6. Implement the full browser client against the real game protocol, then test login and gameplay end to end.
 
 ## Project separation
 
