@@ -12,7 +12,9 @@ Last verified update: 2026-12-27
 - The eight SQL dumps were inspected in the separate `SRC TORI.zip` archive: 54 CREATE TABLE statements and 93 INSERT statements across eight schemas. The dumps are not committed to GitHub and have not been imported into a live database.
 - The Java source declares eight schemas: `ae_data`, `ae_game`, `ae_player`, `ae_rank`, `ae_lucky`, `ae_option`, `ae_effect`, and `ae_game2`.
 - Browser protocol bootstrap and server-data decoders exist in `web-client/`; tests cover selected packet parsing, including map catalog, map scene, and tile lookup packets.
-- Browser movement controls support touch-and-hold D-pad, keyboard arrows/WASD, and tap-to-move. The local player marker follows the predicted target, constrained to map pixel bounds; server movement uses verified `-7` packets. Regression tests cover create-character payload encoding and validation. Latest automated result for these exact commits is pending.
+- Browser movement controls support touch-and-hold D-pad, keyboard arrows/WASD, and tap-to-move. The local player marker follows the predicted target, constrained to map pixel bounds; server movement uses verified `-7` packets. Regression tests cover create-character payload encoding and validation.
+- Browser asset requests now derive the HTTP(S) asset origin from the configured `ws://` or `wss://` gateway URL, so images are requested from the gateway rather than incorrectly from the GitHub Pages host.
+- Added a CI syntax check for the inline browser module. It exposed and fixed an incorrectly escaped WebSocket URL regex that prevented the browser module from parsing. Full gateway tests, browser protocol/data tests, inline module syntax check, and Docker image build passed in workflow run #66 on commit `5caf317928bc0bca53c1382d5b094a44ea85eb27`.
 
 ## Not yet completed or verified
 
