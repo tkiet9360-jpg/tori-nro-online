@@ -42,6 +42,16 @@
     <p class="muted">Chỉ gửi khi đã xác định đúng mã client và phiên bản từ bản NRO gốc; không tự đoán để tránh server từ chối hoặc tải sai tài nguyên.</p>
   </section>
   <section class="panel">
+    <h2>Đăng nhập tài khoản TORI</h2>
+    <p class="warning">Chỉ dùng khi gateway và máy chủ là của bạn, đã xác minh đúng phiên bản Client. Mật khẩu chỉ giữ trong bộ nhớ trang hiện tại, không lưu vào localStorage.</p>
+    <label for="loginUser">Tên tài khoản</label>
+    <input id="loginUser" autocomplete="username" spellcheck="false">
+    <label for="loginPassword" style="margin-top:10px">Mật khẩu</label>
+    <input id="loginPassword" type="password" autocomplete="current-password">
+    <button id="loginButton" disabled>Gửi đăng nhập</button>
+    <p id="loginStatus" class="muted">Chờ bắt tay và gửi thông tin Client hợp lệ.</p>
+  </section>
+  <section class="panel">
     <h2>Tổng quan dữ liệu nhận được</h2>
     <div class="grid">
       <div class="stat"><b id="mapCount">0</b><small>Bản đồ trong catalog</small></div>
@@ -88,7 +98,7 @@
   </section>
   <script type="module">
     import { ToriProtocol } from "./protocol.js";
-    import { sendClientInfo } from "./bootstrap.js";
+    import { sendClientInfo, sendLogin } from "./bootstrap.js";
     import { parseMapCatalog, parseMapScene, parseTileSet, parseBgTemplateLayer, parseBgTemplateImage, planBgImagePlacements } from "./server-data.js";
     const $ = (id) => document.getElementById(id);
     let socket = null;
@@ -221,6 +231,8 @@
       if (protocol) protocol.reset();
       handshakeReady = false;
       clientInfoSent = false;
+      $("loginButton").disabled = true;
+      $("loginPassword").value = "";
       $("sendClientInfo").disabled = true;
       requestedBgImages.clear();
       setStatus("Đã ngắt kết nối");
@@ -263,12 +275,33 @@
           isQwerty: false, isTouch: true, version
         });
         clientInfoSent = true;
+        $("loginButton").disabled = false;
         $("sendClientInfo").disabled = true;
         setStatus("Đã gửi thông tin client • đang chờ server", "ok");
         log("Đã gửi command -29/2 • typeClient=" + typeClient + " • zoom=" + zoomLevel + " • viewport=" + window.innerWidth + "×" + window.innerHeight);
       } catch (error) {
         setStatus("Không gửi được thông tin client", "bad");
         log("Client info error: " + error.message);
+      }
+    });
+    $("loginButton").addEventListener("click", () => {
+      if (!protocol || !handshakeReady || !clientInfoSent || !socket || socket.readyState !== WebSocket.OPEN) return;
+      const username = $("loginUser").value.trim();
+      const password = $("loginPassword").value;
+      const version = $("clientVersion").value.trim();
+      const type = Number($("clientType").value.trim());
+      if (!username || !password || !version || !Number.isInteger(type) || type < 0 || type > 255) {
+        $("loginStatus").textContent = "Nhập tài khoản, mật khẩu và kiểm tra lại cấu hình Client.";
+        return;
+      }
+      try {
+        sendLogin(protocol, (bytes) => socket.send(bytes), { username, password, version, type });
+        $("loginPassword").value = "";
+        $("loginStatus").textContent = "Đã gửi gói đăng nhập. Xem nhật ký để biết phản hồi server.";
+        $("loginButton").disabled = true;
+        log("Đã gửi command -29/0 • mật khẩu không được ghi vào nhật ký.");
+      } catch (error) {
+        $("loginStatus").textContent = "Không gửi được: " + error.message;
       }
     });
     $("disconnect").addEventListener("click", disconnect);
