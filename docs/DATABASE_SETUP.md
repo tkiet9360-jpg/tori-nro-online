@@ -19,9 +19,26 @@ The Java code expects all eight schemas to be available. Their existence in sour
 
 ## SQL dump availability — rechecked 2026-12-27
 
-The currently available source archive inspected from the Library contains Java source/build files but **no `.sql` files**. The separately available resource archive also contains no SQL dumps. Therefore, the eight database dumps are not currently available in the inspected archives or in this Git repository.
+The Dropbox archive `20261227-220757.zip` was inspected on 2026-12-27. It contains all eight required SQL dumps, each with a matching database name. The files are available in the supplied Dropbox archive, but are **not committed to this Git repository**. The dumps identify themselves as phpMyAdmin exports generated on 2024-08-15 against MySQL 5.7.17.
 
-The eight expected filenames below are the names required by the guarded Docker importer, not proof that matching dump files are present:
+Verified archive contents:
+
+| SQL file / schema | `CREATE TABLE` statements |
+|---|---:|
+| `ae_data.sql` / `ae_data` | 33 |
+| `ae_effect.sql` / `ae_effect` | 1 |
+| `ae_game.sql` / `ae_game` | 1 |
+| `ae_game2.sql` / `ae_game2` | 1 |
+| `ae_lucky.sql` / `ae_lucky` | 1 |
+| `ae_option.sql` / `ae_option` | 1 |
+| `ae_player.sql` / `ae_player` | 15 |
+| `ae_rank.sql` / `ae_rank` | 1 |
+
+Total: **54 table definitions and 93 `INSERT INTO` statements** across the eight files. These are statement counts, not row counts and not proof that an import succeeds.
+
+The archive also contains a `password` column in its account data. Keep the SQL dumps private; do not commit them to GitHub, publish them, or paste credentials into chat.
+
+The eight filenames are:
 
 - `ae_data.sql`
 - `ae_effect.sql`
@@ -32,9 +49,7 @@ The eight expected filenames below are the names required by the guarded Docker 
 - `ae_player.sql`
 - `ae_rank.sql`
 
-A previous draft of this document recorded SQL table/INSERT counts as if the dumps had been verified. That claim is not reproducible from the currently available archives and is withdrawn. Do not use those counts as validation evidence.
-
-Do not create empty placeholder SQL files or commit database credentials. Obtain the actual original dumps from the source package/backup before attempting a real database import.
+Do not create empty placeholder SQL files or commit database credentials. Use the original eight files from the inspected Dropbox archive for a private test import.
 
 ## Source-to-schema checks completed
 
@@ -51,7 +66,7 @@ This is a source-to-table-name audit, not a complete column-by-column compatibil
 
 ## Repository availability
 
-The SQL dumps above were found in the separate `SRC TORI.zip` supplied for inspection. They are not present in the `tori-foundation` GitHub tree. The earlier resource-only archive also did not contain SQL dumps. Do not confuse the absence of SQL files in GitHub with the presence of the dumps in the later `SRC TORI.zip`.
+The SQL dumps above were verified in the separate Dropbox archive `20261227-220757.zip`. They are not present in the `tori-foundation` GitHub tree. The earlier resource-only archive did not contain SQL dumps; the later Dropbox archive does. Keep this distinction clear.
 
 ## Java connection settings
 
@@ -77,7 +92,7 @@ Do not commit credentials into GitHub. The JDBC URL uses `jdbc:mysql://DB_HOST:D
 
 ## Current limitations
 
-- The eight SQL dumps have been inspected but have not been imported into a live MySQL instance.
+- The eight SQL dumps have been inspected and their schema names/table-definition counts recorded, but have not been imported into a live MySQL instance.
 - Full column-by-column SQL/Java compatibility has not yet been proven.
 - No live database connection or server startup test has been completed.
 - The complete resource tree is now committed under `java-server/res/` on `tori-foundation`; the Java Docker image build passed in Actions run #21.
