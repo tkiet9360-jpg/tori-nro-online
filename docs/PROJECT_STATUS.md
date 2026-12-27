@@ -13,10 +13,10 @@ This repository is a separate project from KIỆT WATCH.
 
 ## Current blockers
 
-1. The original Java server has not yet been built or run in this environment.
-2. The large resource/client archive still needs a complete file-list inspection; its contents must not be assumed from its filename or size.
-3. The browser client does not yet exist in this repository. A browser client must implement the original packet protocol, asset loading, rendering, input, and game UI.
-4. The original server's MySQL configuration currently uses hard-coded local connection settings. It must be changed to environment-based configuration before deployment.
+1. All 144 Java source files from the supplied `src.zip` are now in `java-server/src`; the MySQL connector reads credentials from environment variables.
+2. The Java 8 Maven build has passed in GitHub Actions. A self-contained server JAR is published as the `tori-original-server` artifact (workflow run #5).
+3. The 312 MB `res.zip` resource archive still needs a complete file-list inspection and extraction. The Dropbox text connector cannot read this archive at its current size; do not assume its internal structure.
+4. The browser client does not yet exist in this repository. A browser client must implement the original packet protocol, asset loading, rendering, input, and game UI.
 5. A host must support a persistent Java process, MySQL, and a reachable TCP port between the game server and gateway. Static hosting alone cannot run this server.
 
 ## Non-goals
