@@ -149,6 +149,7 @@
       log("Đã đọc catalog: " + catalog.mapNames.length + " map, " + catalog.npcs.length + " NPC mẫu, " + catalog.mobs.length + " quái mẫu.");
     };
     const showScene = (scene) => {
+      desiredPosition = { x: scene.player.x, y: scene.player.y };
       $("tileCount").textContent = scene.tiles.length;
       $("mobCount").textContent = scene.mobs.length;
       $("npcCount").textContent = scene.npcs.length;
@@ -245,7 +246,7 @@
       };
       scene.mobs.forEach((mob, i) => marker(mob, "#ff626e", 5, "Q" + (i + 1)));
       scene.npcs.forEach((npc, i) => marker(npc, "#56b8ff", 5, "N" + (i + 1)));
-      marker(scene.player, "#ffd166", 6, "YOU");
+      marker(desiredPosition || scene.player, "#ffd166", 6, "YOU");
       $("renderStatus").textContent = "Ảnh nền gốc: " + ready + "/" + placedBackgrounds.length + " vị trí đã ghép • " + pending + " đang tải • " + missing + " ảnh lỗi. Chưa vẽ atlas tile/nhân vật vì chưa xác minh được ánh xạ sprite gốc.";
     };
     const moveStep = 32;
@@ -258,8 +259,10 @@
     };
     const sendMoveTo = (x, y) => {
       if (!protocol || !socket || socket.readyState !== WebSocket.OPEN || !currentScene) return;
-      const targetX = Math.max(0, Math.min(32767, Math.round(x)));
-      const targetY = Math.max(0, Math.min(32767, Math.round(y)));
+      const maxX = currentScene.width * (currentScene.tileSize || 24) - 1;
+      const maxY = currentScene.height * (currentScene.tileSize || 24) - 1;
+      const targetX = Math.max(0, Math.min(Math.min(32767, maxX), Math.round(x)));
+      const targetY = Math.max(0, Math.min(Math.min(32767, maxY), Math.round(y)));
       try {
         sendMove(protocol, (bytes) => socket.send(bytes), { type: 0, x: targetX, y: targetY });
         desiredPosition = { x: targetX, y: targetY };
