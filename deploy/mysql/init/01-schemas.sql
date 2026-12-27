@@ -7,13 +7,14 @@ CREATE DATABASE IF NOT EXISTS ae_option CHARACTER SET utf8mb4 COLLATE utf8mb4_un
 CREATE DATABASE IF NOT EXISTS ae_effect CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE DATABASE IF NOT EXISTS ae_game2 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
-CREATE USER IF NOT EXISTS 'tori'@'%' IDENTIFIED BY 'CHANGE_THIS_TORI_DB_PASSWORD';
-GRANT ALL PRIVILEGES ON ae_data.* TO 'tori'@'%';
-GRANT ALL PRIVILEGES ON ae_game.* TO 'tori'@'%';
-GRANT ALL PRIVILEGES ON ae_player.* TO 'tori'@'%';
-GRANT ALL PRIVILEGES ON ae_rank.* TO 'tori'@'%';
-GRANT ALL PRIVILEGES ON ae_lucky.* TO 'tori'@'%';
-GRANT ALL PRIVILEGES ON ae_option.* TO 'tori'@'%';
-GRANT ALL PRIVILEGES ON ae_effect.* TO 'tori'@'%';
-GRANT ALL PRIVILEGES ON ae_game2.* TO 'tori'@'%';
+CREATE USER IF NOT EXISTS 'tori_app'@'%' IDENTIFIED BY 'CHANGE_THIS_TORI_DB_PASSWORD';
+ALTER USER 'tori_app'@'%' IDENTIFIED BY 'CHANGE_THIS_TORI_DB_PASSWORD';
+GRANT ALL PRIVILEGES ON ae_data.* TO 'tori_app'@'%';
+GRANT ALL PRIVILEGES ON ae_game.* TO 'tori_app'@'%';
+GRANT ALL PRIVILEGES ON ae_player.* TO 'tori_app'@'%';
+GRANT ALL PRIVILEGES ON ae_rank.* TO 'tori_app'@'%';
+GRANT ALL PRIVILEGES ON ae_lucky.* TO 'tori_app'@'%';
+GRANT ALL PRIVILEGES ON ae_option.* TO 'tori_app'@'%';
+GRANT ALL PRIVILEGES ON ae_effect.* TO 'tori_app'@'%';
+GRANT ALL PRIVILEGES ON ae_game2.* TO 'tori_app'@'%';
 FLUSH PRIVILEGES;
