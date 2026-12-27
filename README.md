@@ -43,3 +43,8 @@ The original Java source currently contains local MySQL connection settings that
 ## Important
 
 A WebSocket relay alone is not a game. TORI is only considered playable after a browser client implements the original protocol and a running Java server accepts real player sessions. Do not substitute a mock game for the original gameplay.
+
+
+## Browser client work
+
+A protocol diagnostic page is under [`web-client/`](web-client/). It tests the WebSocket binary relay and the original server's key handshake; it is not yet a playable browser client. See [`docs/BROWSER_PROTOCOL.md`](docs/BROWSER_PROTOCOL.md) for verified packet framing and remaining implementation work.
