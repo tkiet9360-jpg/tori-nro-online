@@ -123,6 +123,7 @@
     import { ToriProtocol } from "./protocol.js";
     import { sendClientInfo, sendLogin, sendCreateCharacter, sendMove, sendCharacterSelectionRequest } from "./bootstrap.js";
     import { parseMapCatalog, parseMapScene, parseTileSet, parseBgTemplateLayer, parseBgTemplateImage, planBgImagePlacements, parseServerDialog, parseSelfCharacterHeader, parseMapInfo } from "./server-data.js";
+    import { parseUpdateData, parseImageSourcePacket, buildImageSourceCountRequest, buildImageSourceDownloadRequest } from "./resources.js";
     const $ = (id) => document.getElementById(id);
     // The page may be hosted on GitHub Pages while assets are served by the
     // separate gateway. Derive the HTTP origin from the configured WS endpoint.
@@ -159,6 +160,13 @@
     let mapCatalog = null;
     let tileSet = null;
     let backgroundLayers = [];
+    let resourceMetadata = null;
+    let imageSourceExpected = 0;
+    let imageSourceSyncComplete = false;
+    let resourceMetadataReady = false;
+    const imageSourceFiles = [];
+    const imageSourceImages = new Map();
+    const imageSourceObjectUrls = new Map();
     const log = (message) => {
       const el = $("log");
       el.textContent = "[" + new Date().toLocaleTimeString() + "] " + message + "\\n" + el.textContent;
@@ -415,6 +423,14 @@
       desiredPosition = null;
       backgroundLayers = [];
       requestedBgImages.clear();
+      imageSourceExpected = 0;
+      imageSourceSyncComplete = false;
+      resourceMetadataReady = false;
+      imageSourceFiles.length = 0;
+      imageSourceImages.clear();
+      resourceMetadata = null;
+      for (const objectUrl of imageSourceObjectUrls.values()) URL.revokeObjectURL(objectUrl);
+      imageSourceObjectUrls.clear();
       stopMoving();
       heldKeys.clear();
       bgImageCache.clear();
@@ -506,10 +522,15 @@
         characterSelectionRequested = true;
         $("requestCharacters").disabled = true;
         loginState.textContent = "Đã yêu cầu server mở nhân vật hoặc vào game.";
-        log("Đã tự gửi command -28/13 sau khi server xác nhận đăng nhập.");
+        log("Đã gửi command -28/13 để mở bước nhân vật.");
       } catch (error) {
         loginState.textContent = "Không gửi được yêu cầu chọn nhân vật: " + error.message;
       }
+    };
+    const continueWhenResourcesReady = () => {
+      if (!resourceMetadataReady || !imageSourceSyncComplete || !loginAccepted) return;
+      $("requestCharacters").disabled = false;
+      requestCharacterSelection();
     };
     $("requestCharacters").addEventListener("click", requestCharacterSelection);
     $("createCharacterButton").addEventListener("click", () => {
@@ -576,7 +597,13 @@
               $("requestCharacters").disabled = false;
               loginState.textContent = "Server đã vào nhánh sau đăng nhập. Có thể yêu cầu chọn nhân vật.";
               log("Nhận command -28/4 (updateVersion): đăng nhập được chấp nhận.");
-              requestCharacterSelection();
+              $("requestCharacters").disabled = true;
+              try {
+                protocol.send(-87, new Uint8Array(0), (bytes) => connection.send(bytes));
+                log("Đã yêu cầu metadata tài nguyên gốc (-87) sau đăng nhập.");
+              } catch (error) {
+                log("Không yêu cầu được metadata tài nguyên: " + error.message);
+              }
             } else if (packet.command === 2 && loginAccepted) {
               characterSelectReady = true;
               $("characterStatus").textContent = "Tài khoản chưa có nhân vật. Server đã mở bước tạo nhân vật.";
@@ -600,9 +627,54 @@
             } else if (packet.command === 10) {
               showScene(parseMapScene(packet.payload));
               if (currentMapInfo) showMapInfo(currentMapInfo);
+            } else if (packet.command === -87) {
+              resourceMetadata = parseUpdateData(packet.payload);
+              resourceMetadataReady = true;
+              log("Đã nhận metadata tài nguyên v" + resourceMetadata.version + ": " +
+                resourceMetadata.smallImages.length + " ảnh nhỏ, " + resourceMetadata.parts.length +
+                " bộ phận nhân vật. Các bảng phi tiêu/mũi tên/hiệu ứng/kỹ năng đã được nhận (" +
+                Object.values(resourceMetadata.sectionBytes).join("/") + " byte).");
+              if (currentScene) drawScene(currentScene);
+              continueWhenResourcesReady();
             } else if (packet.command === -82) {
               tileSet = parseTileSet(packet.payload);
               log("Đã đọc tile set: " + tileSet.length + " nhóm.");
+            } else if (packet.command === -74) {
+              const sourcePacket = parseImageSourcePacket(packet.payload);
+              if (sourcePacket.action === 0) {
+                imageSourceSyncComplete = false;
+                protocol.send(-74, buildImageSourceCountRequest(), (bytes) => connection.send(bytes));
+                log("Server báo phiên bản kho ảnh " + sourcePacket.version + "; đang hỏi số lượng ảnh gốc.");
+              } else if (sourcePacket.action === 1) {
+                imageSourceExpected = sourcePacket.count;
+                imageSourceSyncComplete = false;
+                imageSourceFiles.length = 0;
+                imageSourceImages.clear();
+                protocol.send(-74, buildImageSourceDownloadRequest(), (bytes) => connection.send(bytes));
+                log("Server có " + imageSourceExpected + " ảnh gốc; yêu cầu tải bộ ảnh đầy đủ.");
+              } else if (sourcePacket.action === 2) {
+                const index = imageSourceFiles.length;
+                imageSourceFiles.push(sourcePacket.original);
+                const objectUrl = URL.createObjectURL(new Blob([sourcePacket.bytes], { type: "image/png" }));
+                const image = new Image();
+                image.onload = () => {
+                  imageSourceImages.set(index, image);
+                  imageSourceObjectUrls.set(index, objectUrl);
+                  if (currentScene) drawScene(currentScene);
+                };
+                image.onerror = () => {
+                  URL.revokeObjectURL(objectUrl);
+                  log("Không giải mã được ảnh nguồn: " + sourcePacket.original);
+                };
+                image.src = objectUrl;
+                log("Đã nhận ảnh nguồn " + (index + 1) + "/" + (imageSourceExpected || "?") + ": " + sourcePacket.original);
+              } else if (sourcePacket.action === 3) {
+                log("Hoàn tất đồng bộ ảnh gốc: " + imageSourceFiles.length + "/" +
+                  (imageSourceExpected || imageSourceFiles.length) + " • version " + sourcePacket.version + ".");
+                imageSourceSyncComplete = true;
+                $("renderStatus").textContent = "Đã nhận " + imageSourceImages.size + " ảnh nguồn gốc. Đang chuẩn bị ánh xạ sprite nhân vật.";
+                continueWhenResourcesReady();
+              }
             } else if (packet.command === -31) {
               backgroundLayers = parseBgTemplateLayer(packet.payload);
               log("Đã đọc lớp ảnh nền gốc: " + backgroundLayers.length + " mục.");
