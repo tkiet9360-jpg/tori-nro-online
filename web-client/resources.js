@@ -18,7 +18,7 @@ function parseSmallImages(reader) {
   if (count > 30000) throw new RangeError(`Unreasonable small-image count: ${count}`);
   const images = Array.from({ length: count }, (_, index) => ({
     index,
-    sourceIndex: reader.readU8(),
+    id: reader.readU8(),
     x: reader.readI16(),
     y: reader.readI16(),
     width: reader.readI16(),
