@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: tori-nro-test
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: tori-foundation
+    dockerfilePath: ./Dockerfile.render
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_SSL
+        value: "true"
+      - key: GAME_PORT
+        value: "14445"
+      - key: PORT
+        value: "10000"
+      - key: MAX_GAME_CONNECTIONS
+        value: "5"
