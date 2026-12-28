@@ -5,10 +5,13 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 
 /**
- * Environment-based MySQL connections for the eight original TORI schemas.
+ * Environment-based MySQL connections for the eight original TORI data groups.
  *
  * Required: DB_HOST, DB_USER, DB_PASSWORD
- * Optional: DB_PORT (defaults to 3306)
+ * Optional: DB_PORT (3306), DB_SSL (false), DB_SCHEMA (uses each original schema name).
+ *
+ * For single-schema hosts, set DB_SCHEMA to the one database granted by the provider.
+ * The original dumps use distinct table names, so they can coexist in that schema.
  */
 public class MySQL {
     private final Connection conn;
@@ -18,6 +21,7 @@ public class MySQL {
     private static final String DB_USER = requiredEnv("DB_USER");
     private static final String DB_PASSWORD = requiredEnv("DB_PASSWORD");
     private static final String DB_PORT = optionalEnv("DB_PORT", "3306");
+    private static final String DB_SCHEMA = optionalEnv("DB_SCHEMA", "");
     private static final boolean DB_SSL = Boolean.parseBoolean(optionalEnv("DB_SSL", "false"));
 
     public MySQL(String host, String database, String user, String pass) throws SQLException {
@@ -47,7 +51,8 @@ public class MySQL {
     }
 
     private static MySQL connect(String schema) throws SQLException {
-        return new MySQL(DB_HOST, schema, DB_USER, DB_PASSWORD);
+        String targetSchema = DB_SCHEMA.isEmpty() ? schema : DB_SCHEMA;
+        return new MySQL(DB_HOST, targetSchema, DB_USER, DB_PASSWORD);
     }
 
     public static MySQL createData1() throws SQLException { return connect("ae_data"); }
