@@ -15,7 +15,7 @@ Last source audit: 2026-12-27. This document distinguishes files committed to Gi
 - `ae_effect` — `createData7()`
 - `ae_game2` — `createData8()`
 
-The Java code expects all eight schemas to be available. Their existence in source code does not prove that a live database has been created, imported, or tested.
+The Java code normally expects all eight schemas to be available. For providers that grant access to only one schema, `DB_SCHEMA` can override the target schema for all eight connection groups. The eight supplied dumps were audited: 54 table names are unique across all eight files (no duplicate table names), and the dumps contain no `CREATE DATABASE`, `DROP TABLE`, triggers, procedures, or foreign-key declarations. Therefore, importing all eight dumps into one empty schema such as `main` is structurally viable at the table-name level. This does not replace a full MySQL 8.4 import test or a column/query compatibility audit.
 
 ## SQL dump availability — rechecked 2026-12-27
 
@@ -76,24 +76,26 @@ The `dragon.server.MySQL` class reads these environment variables:
 - `DB_PORT` (optional; defaults to `3306`)
 - `DB_USER`
 - `DB_PASSWORD`
+- `DB_SCHEMA` (optional; when set, all eight connection groups use this one schema instead of their original schema names)
+- `DB_SSL` (optional; set `true` when the provider requires TLS)
 
-Do not commit credentials into GitHub. The JDBC URL uses `jdbc:mysql://DB_HOST:DB_PORT/schema` with UTF-8 settings. The project declares MySQL Connector/J 5.1.23 and Java 8. Compatibility with a selected database service remains untested.
+For the Enzonic single-schema service, the intended settings are `DB_SCHEMA=main` and `DB_SSL=true`. Do not commit credentials into GitHub. The JDBC URL uses `jdbc:mysql://DB_HOST:DB_PORT/schema` with UTF-8 settings and Connector/J SSL options. The project declares MySQL Connector/J 5.1.23 and Java 8. Compatibility with MySQL 8.4 and the provider's TLS configuration remains untested.
 
 ## Safe import and validation sequence
 
 1. Keep the original SQL dumps private and make an untouched backup copy.
-2. Create a new, dedicated MySQL instance and eight empty schemas with names matching the Java connection configuration.
-3. Import each dump only into its matching schema: `ae_data.sql` to `ae_data`, and so on. Never import into unrelated or production data.
+2. Use a new, empty test database. If the provider permits only one schema, use that schema (for Enzonic, `main`) and set `DB_SCHEMA=main`; otherwise retain the eight original schemas.
+3. Import all eight original dumps into the selected schema. The audited table names do not collide. Do not run the imports over existing game data; back up first and confirm the target is empty.
 4. Review the import log for errors, then compare actual table and column definitions with every Java query/update statement.
-5. Configure `DB_HOST`, `DB_PORT`, `DB_USER`, and `DB_PASSWORD` as deployment secrets, not source files.
+5. Configure `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_SCHEMA`, and `DB_SSL` as deployment secrets/environment variables, not source files.
 6. Install the complete resource tree at `java-server/res/` without changing original asset paths.
 7. Build with the project's Java 8/Maven setup, start the server on TCP port `14445`, and inspect startup logs.
 8. Only after the Java server starts reliably should the WebSocket gateway and browser client be connected and tested end to end.
 
 ## Current limitations
 
-- The eight SQL dumps have been inspected and their schema names/table-definition counts recorded, but have not been imported into a live MySQL instance.
-- Full column-by-column SQL/Java compatibility has not yet been proven.
+- The eight SQL dumps have been inspected; all 54 table names are unique across the files. They have not been imported into a live MySQL instance.
+- Full column-by-column SQL/Java compatibility has not yet been proven, and MySQL 8.4 compatibility remains untested.
 - No live database connection or server startup test has been completed.
 - The complete resource tree is now committed under `java-server/res/` on `tori-foundation`; the Java Docker image build passed in Actions run #21.
 - The WebSocket gateway and browser client are not yet verified as a playable end-to-end game.
