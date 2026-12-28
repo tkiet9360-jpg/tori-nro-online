@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><link rel="manifest" href="./offline-manifest.json">
+<title>TORI NRO Offline</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a101b;color:#f4f5f7;font:14px system-ui; padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom)}
+header{display:flex;justify-content:space-between;align-items:center;padding:8px 2px}h1{font-size:20px;margin:0;color:#f4cf7a}#stats{display:flex;gap:8px;flex-wrap:wrap;color:#d7e1ef;font-size:12px}.pill{background:#1b2a3e;padding:7px 10px;border-radius:9px}
+#world{width:100%;height:min(62vh,560px);display:block;background:#182d2c;border:1px solid #465c57;border-radius:14px;touch-action:none}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:9px 0}.pad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,48px);gap:5px}.pad button{grid-row:1/3}button{border:0;border-radius:12px;background:#d7ad59;color:#1c1b18;font-weight:800;padding:12px;min-height:46px;font-size:16px}.pad button{background:#263c54;color:white}.actions{display:flex;gap:8px}.actions button{flex:1}.secondary{background:#34445a;color:#fff}.hint{color:#9eafc2;font-size:12px;line-height:1.4}.panel{background:#142033;border:1px solid #2b3d55;border-radius:13px;padding:10px;margin-top:9px}
+</style></head>
+<body>
+<header><h1>🐉 TORI NRO • OFFLINE</h1><span class="pill" id="state">Đang chơi đơn</span></header>
+<div id="stats"><span class="pill">❤️ HP <b id="hp">100</b></span><span class="pill">⭐ Cấp <b id="level">1</b></span><span class="pill">💰 Xu <b id="gold">0</b></span><span class="pill">⚔️ EXP <b id="exp">0/30</b></span></div>
+<canvas id="world" width="720" height="520" aria-label="Bản đồ game TORI offline"></canvas>
+<div class="row"><div class="pad"><button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div><div class="actions"><button id="attack">⚔️ ĐÁNH</button><button id="heal" class="secondary">❤️ HỒI HP (10 xu)</button></div></div>
+<div class="panel"><b id="quest">Nhiệm vụ: Hạ 3 quái Slime (0/3)</b><p class="hint" id="message">Di chuyển bằng phím mũi tên hoặc nút cảm ứng. Đến gần quái rồi bấm ĐÁNH. Tiến trình tự lưu trên máy.</p></div>
+<div class="row"><button class="secondary" id="save">Lưu ngay</button><button class="secondary" id="reset">Chơi lại từ đầu</button></div>
+<p class="hint">Bản chơi đơn ngoại tuyến thử nghiệm. Không có máy chủ, tài khoản online hay người chơi khác. Mở trang một lần khi có mạng để lưu vào màn hình chính và dùng offline.</p>
+<script>
+(()=>{
+const c=document.querySelector('#world'),ctx=c.getContext('2d');
+const $=id=>document.getElementById(id);
+const fresh=()=>({x:360,y:260,hp:100,level:1,gold:0,exp:0,kills:0,mobs:[{x:180,y:160,hp:2},{x:520,y:170,hp:2},{x:210,y:390,hp:2},{x:540,y:390,hp:2},{x:360,y:100,hp:2}]});
+let g;try{g=JSON.parse(localStorage.getItem('tori-offline-save'))||fresh()}catch{g=fresh()}
+let msg='Khám phá bản đồ và săn Slime!';
+const save=()=>{localStorage.setItem('tori-offline-save',JSON.stringify(g));$('message').textContent='Đã lưu tiến trình trên thiết bị. '+msg};
+const ui=()=>{$('hp').textContent=g.hp;$('level').textContent=g.level;$('gold').textContent=g.gold;$('exp').textContent=g.exp+'/'+(g.level*30);$('quest').textContent='Nhiệm vụ: Hạ 3 quái Slime ('+g.kills+'/3)'+(g.kills>=3?' • Hoàn thành!':'')};
+function draw(){
+ctx.clearRect(0,0,720,520);ctx.fillStyle='#315343';ctx.fillRect(0,0,720,520);
+ctx.fillStyle='#3d654b';for(let y=15;y<520;y+=64)for(let x=15;x<720;x+=64){ctx.fillRect(x,y,34,34)}
+ctx.fillStyle='#8c7651';ctx.fillRect(0,245,720,38);ctx.fillRect(340,0,38,520);
+ctx.fillStyle='#b39a6d';for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(70+i*82,264,3,0,7);ctx.fill()}
+for(const m of g.mobs){if(m.hp<=0)continue;ctx.fillStyle='#a4e66d';ctx.beginPath();ctx.arc(m.x,m.y,17,Math.PI,0);ctx.lineTo(m.x+17,m.y+10);ctx.quadraticCurveTo(m.x,m.y+22,m.x-17,m.y+10);ctx.fill();ctx.fillStyle='#18321d';ctx.fillRect(m.x-7,m.y-3,4,4);ctx.fillRect(m.x+4,m.y-3,4,4);ctx.fillStyle='white';ctx.font='12px system-ui';ctx.fillText('Slime',m.x-16,m.y-25)}
+ctx.fillStyle='#5bb9ff';ctx.beginPath();ctx.arc(g.x,g.y,15,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(g.x-6,g.y-5,4,4);ctx.fillRect(g.x+3,g.y-5,4,4);ctx.fillStyle='#ffe08a';ctx.font='bold 13px system-ui';ctx.fillText('Bạn',g.x-12,g.y-23);
+ui();
+}
+function move(dx,dy){g.x=Math.max(20,Math.min(700,g.x+dx));g.y=Math.max(20,Math.min(500,g.y+dy));draw();save()}
+document.querySelectorAll('[data-dir]').forEach(b=>{let timer;const step=()=>{let d=b.dataset.dir;move(d==='left'?-13:d==='right'?13:0,d==='up'?-13:d==='down'?13:0)};b.addEventListener('pointerdown',e=>{e.preventDefault();step();timer=setInterval(step,130)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>clearInterval(timer)))});
+window.addEventListener('keydown',e=>{let d={ArrowLeft:[-13,0],ArrowRight:[13,0],ArrowUp:[0,-13],ArrowDown:[0,13]}[e.key];if(d){e.preventDefault();move(...d)}});
+$('attack').onclick=()=>{let m=g.mobs.filter(x=>x.hp>0).sort((a,b)=>Math.hypot(a.x-g.x,a.y-g.y)-Math.hypot(b.x-g.x,b.y-g.y))[0];if(!m||Math.hypot(m.x-g.x,m.y-g.y)>65){msg='Không có quái đủ gần. Hãy tiến lại gần!'}else{m.hp--;msg='Bạn đánh trúng Slime!';if(m.hp<=0){g.gold+=5;g.exp+=12;g.kills++;msg='Hạ Slime! +5 xu, +12 EXP';if(g.exp>=g.level*30){g.exp-=g.level*30;g.level++;g.hp=100;msg+=' • LÊN CẤP!'}}}ui();$('message').textContent=msg;save();draw()};
+$('heal').onclick=()=>{if(g.gold<10){msg='Chưa đủ 10 xu để hồi HP'}else{g.gold-=10;g.hp=Math.min(100,g.hp+40);msg='Đã hồi 40 HP'}ui();$('message').textContent=msg;save()};
+$('save').onclick=save;$('reset').onclick=()=>{if(confirm('Xóa tiến trình và chơi lại?')){g=fresh();save();draw()}};
+c.addEventListener('pointerdown',e=>{const r=c.getBoundingClientRect();let x=(e.clientX-r.left)*720/r.width,y=(e.clientY-r.top)*520/r.height;let dx=x-g.x,dy=y-g.y;move(Math.max(-50,Math.min(50,dx)),Math.max(-50,Math.min(50,dy)))});
+draw();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./offline-sw.js').catch(()=>{}));
+})();
+</script></body></html>
