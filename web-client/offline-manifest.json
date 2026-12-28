@@ -1,0 +1,11 @@
+{
+  "name":"TORI NRO Offline",
+  "short_name":"TORI Offline",
+  "lang":"vi",
+  "start_url":"./offline.html",
+  "scope":"./",
+  "display":"standalone",
+  "background_color":"#0a101b",
+  "theme_color":"#101827",
+  "description":"TORI NRO chơi đơn ngoại tuyến"
+}
