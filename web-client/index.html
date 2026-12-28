@@ -162,6 +162,8 @@
     let backgroundLayers = [];
     let resourceMetadata = null;
     let imageSourceExpected = 0;
+    let imageSourceSyncComplete = false;
+    let resourceMetadataReady = false;
     const imageSourceFiles = [];
     const imageSourceImages = new Map();
     const imageSourceObjectUrls = new Map();
@@ -422,6 +424,8 @@
       backgroundLayers = [];
       requestedBgImages.clear();
       imageSourceExpected = 0;
+      imageSourceSyncComplete = false;
+      resourceMetadataReady = false;
       imageSourceFiles.length = 0;
       imageSourceImages.clear();
       resourceMetadata = null;
@@ -518,10 +522,15 @@
         characterSelectionRequested = true;
         $("requestCharacters").disabled = true;
         loginState.textContent = "Đã yêu cầu server mở nhân vật hoặc vào game.";
-        log("Đã tự gửi command -28/13 sau khi server xác nhận đăng nhập.");
+        log("Đã gửi command -28/13 để mở bước nhân vật.");
       } catch (error) {
         loginState.textContent = "Không gửi được yêu cầu chọn nhân vật: " + error.message;
       }
+    };
+    const continueWhenResourcesReady = () => {
+      if (!resourceMetadataReady || !imageSourceSyncComplete || !loginAccepted) return;
+      $("requestCharacters").disabled = false;
+      requestCharacterSelection();
     };
     $("requestCharacters").addEventListener("click", requestCharacterSelection);
     $("createCharacterButton").addEventListener("click", () => {
@@ -588,7 +597,7 @@
               $("requestCharacters").disabled = false;
               loginState.textContent = "Server đã vào nhánh sau đăng nhập. Có thể yêu cầu chọn nhân vật.";
               log("Nhận command -28/4 (updateVersion): đăng nhập được chấp nhận.");
-              requestCharacterSelection();
+              $("requestCharacters").disabled = true;
               try {
                 protocol.send(-87, new Uint8Array(0), (bytes) => connection.send(bytes));
                 log("Đã yêu cầu metadata tài nguyên gốc (-87) sau đăng nhập.");
@@ -620,21 +629,25 @@
               if (currentMapInfo) showMapInfo(currentMapInfo);
             } else if (packet.command === -87) {
               resourceMetadata = parseUpdateData(packet.payload);
+              resourceMetadataReady = true;
               log("Đã nhận metadata tài nguyên v" + resourceMetadata.version + ": " +
                 resourceMetadata.smallImages.length + " ảnh nhỏ, " + resourceMetadata.parts.length +
                 " bộ phận nhân vật. Các bảng phi tiêu/mũi tên/hiệu ứng/kỹ năng đã được nhận (" +
                 Object.values(resourceMetadata.sectionBytes).join("/") + " byte).");
               if (currentScene) drawScene(currentScene);
+              continueWhenResourcesReady();
             } else if (packet.command === -82) {
               tileSet = parseTileSet(packet.payload);
               log("Đã đọc tile set: " + tileSet.length + " nhóm.");
             } else if (packet.command === -74) {
               const sourcePacket = parseImageSourcePacket(packet.payload);
               if (sourcePacket.action === 0) {
+                imageSourceSyncComplete = false;
                 protocol.send(-74, buildImageSourceCountRequest(), (bytes) => connection.send(bytes));
                 log("Server báo phiên bản kho ảnh " + sourcePacket.version + "; đang hỏi số lượng ảnh gốc.");
               } else if (sourcePacket.action === 1) {
                 imageSourceExpected = sourcePacket.count;
+                imageSourceSyncComplete = false;
                 imageSourceFiles.length = 0;
                 imageSourceImages.clear();
                 protocol.send(-74, buildImageSourceDownloadRequest(), (bytes) => connection.send(bytes));
@@ -658,7 +671,9 @@
               } else if (sourcePacket.action === 3) {
                 log("Hoàn tất đồng bộ ảnh gốc: " + imageSourceFiles.length + "/" +
                   (imageSourceExpected || imageSourceFiles.length) + " • version " + sourcePacket.version + ".");
+                imageSourceSyncComplete = true;
                 $("renderStatus").textContent = "Đã nhận " + imageSourceImages.size + " ảnh nguồn gốc. Đang chuẩn bị ánh xạ sprite nhân vật.";
+                continueWhenResourcesReady();
               }
             } else if (packet.command === -31) {
               backgroundLayers = parseBgTemplateLayer(packet.payload);
