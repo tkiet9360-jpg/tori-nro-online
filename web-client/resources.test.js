@@ -32,7 +32,7 @@ test("parses updateData small-image and character-part metadata", () => {
   const result = parseUpdateData(Uint8Array.from(payload));
   assert.equal(result.version, 27);
   assert.deepEqual(result.smallImages, [{
-    index: 0, sourceIndex: 1, x: 10, y: 20, width: 30, height: 40
+    index: 0, id: 0, x: 10, y: 20, width: 30, height: 40
   }]);
   assert.deepEqual(result.parts, [{
     index: 0, type: 0, images: [
