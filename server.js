@@ -124,7 +124,7 @@ function createGatewayServer(options = {}) {
     }
 
     if (pathname === '/health') {
-      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+      res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'access-control-allow-origin': '*' });
       res.end(JSON.stringify({ ok: true, service: 'tori-nro-web-gateway' }));
       return;
     }
@@ -132,7 +132,8 @@ function createGatewayServer(options = {}) {
       void probeTcp(gameHost, gamePort).then((reachable) => {
         res.writeHead(reachable ? 200 : 503, {
           'content-type': 'application/json; charset=utf-8',
-          'cache-control': 'no-store'
+          'cache-control': 'no-store',
+          'access-control-allow-origin': '*'
         });
         res.end(JSON.stringify({ ok: reachable, gateway: true, gameServer: reachable ? 'reachable' : 'unreachable' }));
       });
