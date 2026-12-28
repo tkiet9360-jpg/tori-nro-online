@@ -7,6 +7,7 @@ on:
       - '.dockerignore'
       - 'docker-compose.yml'
       - 'deploy/**'
+      - 'Dockerfile.render'
       - '.env.example'
       - '.github/workflows/tori-java-build.yml'
   pull_request:
@@ -37,6 +38,7 @@ jobs:
           set -eu
           sh -n deploy/mysql/init/01-create-schemas.sh
           sh -n deploy/mysql/init/02-import-original-dumps.sh
+          bash -n deploy/render-entrypoint.sh
           if DB_USER='invalid-user' DB_PASSWORD=AppPass123 MYSQL_ROOT_PASSWORD=RootPass123 sh deploy/mysql/init/01-create-schemas.sh; then
             echo "Unsafe DB_USER unexpectedly passed validation" >&2
             exit 1
@@ -59,3 +61,5 @@ jobs:
         run: docker build --tag tori-java-server:test --file java-server/Dockerfile .
       - name: Build WebSocket gateway container
         run: docker build --tag tori-web-gateway:test --file deploy/gateway.Dockerfile .
+      - name: Build combined Render free-tier test container
+        run: docker build --tag tori-render-test:test --file Dockerfile.render .
