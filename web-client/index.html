@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#10151e">
-  <title>TORI • Bộ kiểm tra dữ liệu game</title>
+  <title>TORI NRO • Thế giới trực tuyến</title>
   <style>
     :root{color-scheme:dark;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0c121b;color:#f4f7fb}
     *{box-sizing:border-box}body{margin:0;padding:16px;max-width:1000px;margin-inline:auto}
@@ -22,15 +22,42 @@
     pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0a1019;padding:12px;border-radius:9px;min-height:100px;max-height:34vh;overflow:auto;font-size:12px;color:#d3dfed}
     .catalog{display:flex;flex-wrap:wrap;gap:6px}.chip{background:#26384c;border:1px solid #40536b;border-radius:20px;padding:5px 9px;font-size:12px}
     @media(min-width:700px){.columns{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
+  
+    /* TORI mobile-first game shell */
+    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#080d16;color:#f5f7fb;color-scheme:dark}
+    body{max-width:1180px;padding:calc(12px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% -20%,#253b5a 0%,#0c1421 48%,#080d16 100%);min-height:100svh}
+    h1{font-size:clamp(22px,5vw,32px);letter-spacing:.02em;font-weight:850;margin:4px 0 6px}
+    body>p:first-of-type{max-width:760px;font-size:14px;margin:0 0 18px}
+    .panel{background:linear-gradient(160deg,rgba(25,39,58,.97),rgba(14,23,36,.98));border:1px solid rgba(135,160,193,.2);border-radius:16px;padding:clamp(12px,3vw,18px);margin:12px 0;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+    h2{font-size:15px;letter-spacing:.015em;font-weight:750}
+    input,select{min-height:46px;font-size:16px!important;border:1px solid #465b78!important;background:#0a1320!important;border-radius:11px!important;color:#f5f7fb!important}
+    input:focus,select:focus{outline:2px solid #e6bd6c;outline-offset:1px}
+    button{min-height:44px;padding:11px 16px;border-radius:11px;background:linear-gradient(180deg,#f0cf83,#d6a94d);box-shadow:0 3px 0 #987235;font-size:14px;touch-action:manipulation;cursor:pointer}
+    button.secondary{background:#263b56;box-shadow:0 3px 0 #17283d;border:1px solid #47617f}
+    button:disabled{opacity:.42;filter:saturate(.45);box-shadow:none;cursor:not-allowed}
+    .stat{border:1px solid rgba(130,157,190,.12);background:#0b1523}
+    .stat b{font-size:clamp(18px,4vw,23px)}
+    #sceneCanvas{display:block;width:100%;height:auto;max-height:58svh;object-fit:contain;image-rendering:pixelated;margin-inline:auto}
+    #map{max-height:42svh;overscroll-behavior:contain}
+    #movePad{grid-template-columns:repeat(3,minmax(64px,76px))!important;gap:8px!important}
+    #movePad button{min-height:62px;font-size:22px;border-radius:14px}
+    #assetPreview{max-height:48svh;object-fit:contain}
+    pre{border:1px solid rgba(130,157,190,.12);line-height:1.45}
+    .columns{align-items:start}
+    .status{display:flex;align-items:center;gap:4px}
+    .warning{line-height:1.45}
+    @media(max-width:699px){body{padding-left:10px;padding-right:10px}.panel{margin:10px 0}#sceneCanvas{max-height:50svh}.columns{display:block}}
+    @media(min-width:900px){body{padding-top:24px}.panel{padding:18px}}
+
   </style>
 </head>
 <body>
-  <h1>🐉 TORI NRO • Kiểm tra bản đồ</h1>
-  <p>Kết nối gateway để đọc dữ liệu bản đồ, danh sách NPC/quái và tile ID từ máy chủ gốc. Bản này là công cụ kiểm tra dữ liệu, chưa phải client để đăng nhập/chơi.</p>
+  <h1>🐉 TORI NRO</h1>
+  <p>Phiên bản web ưu tiên iPhone. Kết nối máy chủ TORI, đăng nhập và tải dữ liệu thế giới từ giao thức gốc. Các chức năng chỉ hoạt động khi máy chủ, cơ sở dữ liệu và gateway đã được triển khai đúng phiên bản.</p>
   <section class="panel">
-    <label for="url">Địa chỉ WebSocket Gateway</label>
+    <label for="url">Kết nối máy chủ TORI (WebSocket)</label>
     <input id="url" value="wss://YOUR-GATEWAY-HOST/game" autocomplete="url" spellcheck="false">
-    <button id="connect">Kết nối</button><button id="disconnect" class="secondary">Ngắt kết nối</button>
+    <button id="connect">Vào máy chủ</button><button id="disconnect" class="secondary">Ngắt kết nối</button>
     <p class="status"><span id="dot" class="dot"></span><span id="status">Chưa kết nối</span></p>
     <p class="warning">Không nhập mật khẩu tại đây. Chỉ kết nối gateway do bạn quản lý.</p>
     <div class="grid" style="margin-top:12px">
@@ -80,7 +107,7 @@
   </section>
   <section class="columns">
     <section class="panel">
-      <h2>Lưới tile ID (dữ liệu thô)</h2>
+      <h2>Bản đồ thế giới</h2>
       <p class="muted">Mỗi ô hiển thị mã tile máy chủ gửi về; màu chỉ để phân biệt ô, không phải hình ảnh đồ họa gốc.</p>
       <div id="map"><span class="muted">Đang chờ gói tin map template…</span></div>
       <h2 style="margin-top:16px">Ảnh nền gốc trong map</h2>
@@ -99,7 +126,7 @@
       <p id="renderStatus" class="muted">Chờ dữ liệu map và ảnh tài nguyên.</p>
     </section>
     <section class="panel">
-      <h2>Thực thể trong map</h2>
+      <h2>Thông tin thực thể</h2>
       <pre id="entities">Chưa có dữ liệu.</pre>
         <h2 style="margin-top:16px">Lớp ảnh nền gốc (-31)</h2>
         <pre id="backgroundLayers">Chưa nhận metadata ảnh nền.</pre>
@@ -117,7 +144,7 @@
     </div>
   </section>
   <section class="panel">
-    <h2>Nhật ký gói tin</h2><pre id="log">Chờ kết nối…</pre>
+    <h2>Nhật ký kết nối kỹ thuật</h2><pre id="log">Chờ kết nối…</pre>
   </section>
   <script type="module">
     import { ToriProtocol } from "./protocol.js";
