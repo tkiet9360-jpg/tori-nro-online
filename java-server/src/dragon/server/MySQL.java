@@ -18,12 +18,16 @@ public class MySQL {
     private static final String DB_USER = requiredEnv("DB_USER");
     private static final String DB_PASSWORD = requiredEnv("DB_PASSWORD");
     private static final String DB_PORT = optionalEnv("DB_PORT", "3306");
+    private static final boolean DB_SSL = Boolean.parseBoolean(optionalEnv("DB_SSL", "false"));
 
     public MySQL(String host, String database, String user, String pass) throws SQLException {
         synchronized (LOCK) {
+            String sslOptions = DB_SSL
+                ? "&useSSL=true&requireSSL=true&verifyServerCertificate=false"
+                : "&useSSL=false";
             String url = String.format(
-                "jdbc:mysql://%s:%s/%s?useUnicode=true&characterEncoding=UTF-8&useSSL=false&serverTimezone=UTC",
-                host, DB_PORT, database
+                "jdbc:mysql://%s:%s/%s?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC%s",
+                host, DB_PORT, database, sslOptions
             );
             this.conn = DriverManager.getConnection(url, user, pass);
         }
