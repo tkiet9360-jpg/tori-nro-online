@@ -145,7 +145,7 @@ function createGatewayServer(options = {}) {
       return;
     }
     const webFile = pathname === '/' ? 'index.html' : pathname.slice(1);
-  if (['index.html', 'protocol.js', 'bootstrap.js', 'server-data.js'].includes(webFile)) {
+  if (['index.html', 'protocol.js', 'bootstrap.js', 'server-data.js', 'resources.js'].includes(webFile)) {
     void fs.readFile(path.join(WEB_ROOT, webFile)).then((data) => {
       res.writeHead(200, { 'content-type': MIME_TYPES[path.extname(webFile)] || 'application/octet-stream' });
       res.end(data);
