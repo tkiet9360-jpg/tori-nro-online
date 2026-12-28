@@ -26,12 +26,10 @@ public class MySQL {
 
     public MySQL(String host, String database, String user, String pass) throws SQLException {
         synchronized (LOCK) {
-            String sslOptions = DB_SSL
-                ? "&useSSL=true&requireSSL=true&verifyServerCertificate=false"
-                : "&useSSL=false";
+            String sslMode = DB_SSL ? "REQUIRED" : "DISABLED";
             String url = String.format(
-                "jdbc:mysql://%s:%s/%s?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC%s",
-                host, DB_PORT, database, sslOptions
+                "jdbc:mysql://%s:%s/%s?useUnicode=true&characterEncoding=UTF-8&serverTimezone=UTC&sslMode=%s",
+                host, DB_PORT, database, sslMode
             );
             this.conn = DriverManager.getConnection(url, user, pass);
         }
