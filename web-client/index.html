@@ -57,7 +57,7 @@
   <section class="panel">
     <label for="url">Kết nối máy chủ TORI (WebSocket)</label>
     <input id="url" value="wss://YOUR-GATEWAY-HOST/game" autocomplete="url" spellcheck="false">
-    <button id="connect">Vào máy chủ</button><button id="disconnect" class="secondary">Ngắt kết nối</button>
+    <button id="connect">Kiểm tra máy chủ & kết nối</button><p id="serverReadyStatus" class="muted">Chưa kiểm tra máy chủ.</p><button id="disconnect" class="secondary">Ngắt kết nối</button>
     <p class="status"><span id="dot" class="dot"></span><span id="status">Chưa kết nối</span></p>
     <p class="warning">Không nhập mật khẩu tại đây. Chỉ kết nối gateway do bạn quản lý.</p>
     <div class="grid" style="margin-top:12px">
@@ -575,12 +575,27 @@
       }
     });
     $("disconnect").addEventListener("click", disconnect);
-    $("connect").addEventListener("click", () => {
+    $("connect").addEventListener("click", async () => {
       disconnect();
       const url = $("url").value.trim();
       if (!/^wss?:\/\//i.test(url)) {
         setStatus("Địa chỉ phải bắt đầu bằng ws:// hoặc wss://", "bad");
         return;
+      }
+      const gatewayBase = gatewayHttpBase();
+      if (!gatewayBase) { setStatus("Địa chỉ gateway không hợp lệ", "bad"); return; }
+      $("serverReadyStatus").textContent = "Đang kiểm tra gateway và máy chủ Java…";
+      try {
+        const readyResponse = await fetch(gatewayBase + "/ready", { cache: "no-store" });
+        const readyData = await readyResponse.json();
+        if (!readyResponse.ok || readyData.ok !== true) {
+          $("serverReadyStatus").textContent = "Máy chủ Java chưa sẵn sàng. Cổng 14445 chưa nhận kết nối.";
+          setStatus("Máy chủ game chưa sẵn sàng", "bad"); log("Readiness: " + JSON.stringify(readyData)); return;
+        }
+        $("serverReadyStatus").textContent = "Máy chủ Java đã sẵn sàng; đang mở WebSocket…";
+      } catch (error) {
+        $("serverReadyStatus").textContent = "Không đọc được /ready. Kiểm tra địa chỉ gateway và HTTPS/WSS.";
+        setStatus("Không xác minh được máy chủ", "bad"); log("Readiness check: " + error.message); return;
       }
       let connection = null;
       const connectionProtocol = new ToriProtocol({
