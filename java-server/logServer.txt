@@ -1,0 +1,306 @@
+Name=Whis zoneId=2 mapName=Hành tinh Bill 2: 21h07 27/12/2026
+Name=Beerus zoneId=2 mapName=Hành tinh Bill 2: 21h07 27/12/2026
+Name=Tiểu đội trưởng zoneId=1 mapName=Núi khỉ đỏ: 21h07 27/12/2026
+Name=Số 1 zoneId=1 mapName=Núi khỉ đỏ: 21h07 27/12/2026
+Name=Số 2 zoneId=1 mapName=Núi khỉ đỏ: 21h07 27/12/2026
+Name=Số 3 zoneId=1 mapName=Núi khỉ đỏ: 21h07 27/12/2026
+Name=Số 4 zoneId=1 mapName=Núi khỉ đỏ: 21h07 27/12/2026
+Name=Fide Đại Ca 1 zoneId=0 mapName=Núi khỉ vàng: 21h07 27/12/2026
+Name=Android 19 zoneId=2 mapName=Thành phố phía nam: 21h07 27/12/2026
+Name=Dr.Kôrê zoneId=2 mapName=Thành phố phía nam: 21h08 27/12/2026
+Name=Android 15 zoneId=1 mapName=Sân sau siêu thị: 21h08 27/12/2026
+Name=Android 14 zoneId=1 mapName=Sân sau siêu thị: 21h08 27/12/2026
+Name=Pic zoneId=15 mapName=Ngọn núi phía bắc: 21h08 27/12/2026
+Name=Poc zoneId=15 mapName=Ngọn núi phía bắc: 21h08 27/12/2026
+Name=King Kong zoneId=15 mapName=Ngọn núi phía bắc: 21h08 27/12/2026
+Name=Xên bọ hung zoneId=5 mapName=Thị trấn Ginder: 21h08 27/12/2026
+Name=Xên hoàn thiện zoneId=1 mapName=Võ đài Xên bọ hung: 21h08 27/12/2026
+Name=Black Goku zoneId=1 mapName=Thành phố phía đông: 21h08 27/12/2026
+Name=Cooler zoneId=1 mapName=Hang băng: 21h09 27/12/2026
+Name=Bojack zoneId=1 mapName=Rừng Bamboo: 21h09 27/12/2026
+Name=Bido zoneId=1 mapName=Rừng Bamboo: 21h09 27/12/2026
+Name=Zangya zoneId=1 mapName=Rừng Bamboo: 21h09 27/12/2026
+Name=Kogu zoneId=1 mapName=Rừng Bamboo: 21h09 27/12/2026
+Name=Bujin zoneId=1 mapName=Rừng Bamboo: 21h09 27/12/2026
+Name=Tiểu đội trưởng zoneId=2 mapName=Núi hoa vàng: 21h09 27/12/2026
+Name=Số 1 zoneId=2 mapName=Núi hoa vàng: 21h09 27/12/2026
+Name=Số 2 zoneId=2 mapName=Núi hoa vàng: 21h09 27/12/2026
+Name=Số 3 zoneId=2 mapName=Núi hoa vàng: 21h09 27/12/2026
+Name=Số 4 zoneId=2 mapName=Núi hoa vàng: 21h09 27/12/2026
+Name=Chilld zoneId=12 mapName=Làng Plant nguyên thủy: 21h09 27/12/2026
+Name=Whis zoneId=1 mapName=Hành tinh Bill 2: 21h22 27/12/2026
+Name=Beerus zoneId=1 mapName=Hành tinh Bill 2: 21h22 27/12/2026
+Name=Tiểu đội trưởng zoneId=0 mapName=Hang khỉ đen: 21h22 27/12/2026
+Name=Số 1 zoneId=0 mapName=Hang khỉ đen: 21h22 27/12/2026
+Name=Số 2 zoneId=0 mapName=Hang khỉ đen: 21h22 27/12/2026
+Name=Số 3 zoneId=0 mapName=Hang khỉ đen: 21h22 27/12/2026
+Name=Số 4 zoneId=0 mapName=Hang khỉ đen: 21h22 27/12/2026
+Name=Fide Đại Ca 1 zoneId=1 mapName=Núi khỉ vàng: 21h22 27/12/2026
+Name=Android 19 zoneId=3 mapName=Cao nguyên: 21h22 27/12/2026
+Name=Dr.Kôrê zoneId=3 mapName=Cao nguyên: 21h23 27/12/2026
+Name=Android 15 zoneId=1 mapName=Sân sau siêu thị: 21h23 27/12/2026
+Name=Android 14 zoneId=1 mapName=Sân sau siêu thị: 21h23 27/12/2026
+Name=Pic zoneId=9 mapName=Ngọn núi phía bắc: 21h23 27/12/2026
+Name=Poc zoneId=9 mapName=Ngọn núi phía bắc: 21h23 27/12/2026
+Name=King Kong zoneId=9 mapName=Ngọn núi phía bắc: 21h23 27/12/2026
+Name=Xên bọ hung zoneId=4 mapName=Thị trấn Ginder: 21h23 27/12/2026
+Name=Whis zoneId=0 mapName=Hành tinh Bill 2: 21h37 27/12/2026
+Name=Beerus zoneId=0 mapName=Hành tinh Bill 2: 21h37 27/12/2026
+Name=Tiểu đội trưởng zoneId=1 mapName=Núi khỉ đen: 21h37 27/12/2026
+Name=Số 1 zoneId=1 mapName=Núi khỉ đen: 21h37 27/12/2026
+Name=Số 2 zoneId=1 mapName=Núi khỉ đen: 21h37 27/12/2026
+Name=Số 3 zoneId=1 mapName=Núi khỉ đen: 21h37 27/12/2026
+Name=Số 4 zoneId=1 mapName=Núi khỉ đen: 21h37 27/12/2026
+Name=Fide Đại Ca 1 zoneId=0 mapName=Núi khỉ vàng: 21h37 27/12/2026
+Name=Android 19 zoneId=6 mapName=Cao nguyên: 21h37 27/12/2026
+Name=Dr.Kôrê zoneId=6 mapName=Cao nguyên: 21h38 27/12/2026
+Name=Android 15 zoneId=1 mapName=Sân sau siêu thị: 21h38 27/12/2026
+Name=Android 14 zoneId=1 mapName=Sân sau siêu thị: 21h38 27/12/2026
+Name=Pic zoneId=18 mapName=Thành phố phía bắc: 21h38 27/12/2026
+Name=Poc zoneId=18 mapName=Thành phố phía bắc: 21h38 27/12/2026
+Name=King Kong zoneId=18 mapName=Thành phố phía bắc: 21h38 27/12/2026
+Name=Xên bọ hung zoneId=16 mapName=Thị trấn Ginder: 21h38 27/12/2026
+Name=Xên hoàn thiện zoneId=2 mapName=Võ đài Xên bọ hung: 21h38 27/12/2026
+Name=Black Goku zoneId=19 mapName=Thành phố phía nam: 21h38 27/12/2026
+Name=Cooler zoneId=1 mapName=Hang băng: 21h39 27/12/2026
+Name=Bojack zoneId=2 mapName=Nam Kamê: 21h39 27/12/2026
+Name=Bido zoneId=2 mapName=Nam Kamê: 21h39 27/12/2026
+Name=Zangya zoneId=2 mapName=Nam Kamê: 21h39 27/12/2026
+Name=Kogu zoneId=2 mapName=Nam Kamê: 21h39 27/12/2026
+Name=Bujin zoneId=2 mapName=Nam Kamê: 21h39 27/12/2026
+Name=Tiểu đội trưởng zoneId=2 mapName=Núi hoa tím: 21h39 27/12/2026
+Name=Số 1 zoneId=2 mapName=Núi hoa tím: 21h39 27/12/2026
+Name=Số 2 zoneId=2 mapName=Núi hoa tím: 21h39 27/12/2026
+Name=Số 3 zoneId=2 mapName=Núi hoa tím: 21h39 27/12/2026
+Name=Số 4 zoneId=2 mapName=Núi hoa tím: 21h39 27/12/2026
+Name=Chilld zoneId=12 mapName=Làng Plant nguyên thủy: 21h39 27/12/2026
+Name=Whis zoneId=1 mapName=Hành tinh Bill 2: 21h52 27/12/2026
+Name=Beerus zoneId=1 mapName=Hành tinh Bill 2: 21h52 27/12/2026
+Name=Tiểu đội trưởng zoneId=0 mapName=Hang khỉ đen: 21h52 27/12/2026
+Name=Số 1 zoneId=0 mapName=Hang khỉ đen: 21h52 27/12/2026
+Name=Số 2 zoneId=0 mapName=Hang khỉ đen: 21h52 27/12/2026
+Name=Số 3 zoneId=0 mapName=Hang khỉ đen: 21h52 27/12/2026
+Name=Số 4 zoneId=0 mapName=Hang khỉ đen: 21h52 27/12/2026
+Name=Fide Đại Ca 1 zoneId=1 mapName=Núi khỉ vàng: 21h52 27/12/2026
+Name=Android 19 zoneId=3 mapName=Thành phố phía nam: 21h52 27/12/2026
+Name=Dr.Kôrê zoneId=3 mapName=Thành phố phía nam: 21h53 27/12/2026
+Name=Android 15 zoneId=1 mapName=Sân sau siêu thị: 21h53 27/12/2026
+Name=Android 14 zoneId=1 mapName=Sân sau siêu thị: 21h53 27/12/2026
+Name=Pic zoneId=8 mapName=Ngọn núi phía bắc: 21h53 27/12/2026
+Name=Poc zoneId=8 mapName=Ngọn núi phía bắc: 21h53 27/12/2026
+Name=King Kong zoneId=8 mapName=Ngọn núi phía bắc: 21h53 27/12/2026
+Name=Xên bọ hung zoneId=14 mapName=Thị trấn Ginder: 21h53 27/12/2026
+Name=Whis zoneId=1 mapName=Hành tinh Bill 2: 22h07 27/12/2026
+Name=Beerus zoneId=1 mapName=Hành tinh Bill 2: 22h07 27/12/2026
+Name=Tiểu đội trưởng zoneId=2 mapName=Núi khỉ đỏ: 22h07 27/12/2026
+Name=Số 1 zoneId=2 mapName=Núi khỉ đỏ: 22h07 27/12/2026
+Name=Số 2 zoneId=2 mapName=Núi khỉ đỏ: 22h07 27/12/2026
+Name=Số 3 zoneId=2 mapName=Núi khỉ đỏ: 22h07 27/12/2026
+Name=Số 4 zoneId=2 mapName=Núi khỉ đỏ: 22h07 27/12/2026
+Name=Fide Đại Ca 1 zoneId=1 mapName=Núi khỉ vàng: 22h07 27/12/2026
+Name=Android 19 zoneId=7 mapName=Đảo Balê: 22h07 27/12/2026
+Name=Dr.Kôrê zoneId=7 mapName=Đảo Balê: 22h08 27/12/2026
+Name=Android 15 zoneId=1 mapName=Sân sau siêu thị: 22h08 27/12/2026
+Name=Android 14 zoneId=1 mapName=Sân sau siêu thị: 22h08 27/12/2026
+Name=Pic zoneId=15 mapName=Ngọn núi phía bắc: 22h08 27/12/2026
+Name=Poc zoneId=15 mapName=Ngọn núi phía bắc: 22h08 27/12/2026
+Name=King Kong zoneId=15 mapName=Ngọn núi phía bắc: 22h08 27/12/2026
+Name=Xên bọ hung zoneId=1 mapName=Thị trấn Ginder: 22h08 27/12/2026
+Name=Xên hoàn thiện zoneId=0 mapName=Võ đài Xên bọ hung: 22h08 27/12/2026
+Name=Black Goku zoneId=10 mapName=Thành phố phía đông: 22h08 27/12/2026
+Name=Cooler zoneId=2 mapName=Hang băng: 22h09 27/12/2026
+Name=Bojack zoneId=0 mapName=Rừng nấm: 22h09 27/12/2026
+Name=Bido zoneId=0 mapName=Rừng nấm: 22h09 27/12/2026
+Name=Zangya zoneId=0 mapName=Rừng nấm: 22h09 27/12/2026
+Name=Kogu zoneId=0 mapName=Rừng nấm: 22h09 27/12/2026
+Name=Bujin zoneId=0 mapName=Rừng nấm: 22h09 27/12/2026
+Name=Tiểu đội trưởng zoneId=0 mapName=Núi hoa tím: 22h09 27/12/2026
+Name=Số 1 zoneId=0 mapName=Núi hoa tím: 22h09 27/12/2026
+Name=Số 2 zoneId=0 mapName=Núi hoa tím: 22h09 27/12/2026
+Name=Số 3 zoneId=0 mapName=Núi hoa tím: 22h09 27/12/2026
+Name=Số 4 zoneId=0 mapName=Núi hoa tím: 22h09 27/12/2026
+Name=Chilld zoneId=8 mapName=Làng Plant nguyên thủy: 22h09 27/12/2026
+Name=Whis zoneId=0 mapName=Hành tinh Bill 2: 22h22 27/12/2026
+Name=Beerus zoneId=0 mapName=Hành tinh Bill 2: 22h22 27/12/2026
+Name=Tiểu đội trưởng zoneId=1 mapName=Hang khỉ đen: 22h22 27/12/2026
+Name=Số 1 zoneId=1 mapName=Hang khỉ đen: 22h22 27/12/2026
+Name=Số 2 zoneId=1 mapName=Hang khỉ đen: 22h22 27/12/2026
+Name=Số 3 zoneId=1 mapName=Hang khỉ đen: 22h22 27/12/2026
+Name=Số 4 zoneId=1 mapName=Hang khỉ đen: 22h22 27/12/2026
+Name=Fide Đại Ca 1 zoneId=0 mapName=Núi khỉ vàng: 22h22 27/12/2026
+Name=Android 19 zoneId=16 mapName=Cao nguyên: 22h22 27/12/2026
+Name=Dr.Kôrê zoneId=16 mapName=Cao nguyên: 22h23 27/12/2026
+Name=Android 15 zoneId=1 mapName=Sân sau siêu thị: 22h23 27/12/2026
+Name=Android 14 zoneId=1 mapName=Sân sau siêu thị: 22h23 27/12/2026
+Name=Pic zoneId=6 mapName=Ngọn núi phía bắc: 22h23 27/12/2026
+Name=Poc zoneId=6 mapName=Ngọn núi phía bắc: 22h23 27/12/2026
+Name=King Kong zoneId=6 mapName=Ngọn núi phía bắc: 22h23 27/12/2026
+Name=Xên bọ hung zoneId=16 mapName=Thị trấn Ginder: 22h23 27/12/2026
+Name=Whis zoneId=1 mapName=Hành tinh Bill 2: 22h37 27/12/2026
+Name=Beerus zoneId=1 mapName=Hành tinh Bill 2: 22h37 27/12/2026
+Name=Tiểu đội trưởng zoneId=2 mapName=Núi khỉ đen: 22h37 27/12/2026
+Name=Số 1 zoneId=2 mapName=Núi khỉ đen: 22h37 27/12/2026
+Name=Số 2 zoneId=2 mapName=Núi khỉ đen: 22h37 27/12/2026
+Name=Số 3 zoneId=2 mapName=Núi khỉ đen: 22h37 27/12/2026
+Name=Số 4 zoneId=2 mapName=Núi khỉ đen: 22h37 27/12/2026
+Name=Fide Đại Ca 1 zoneId=0 mapName=Núi khỉ vàng: 22h37 27/12/2026
+Name=Android 19 zoneId=5 mapName=Thành phố phía nam: 22h37 27/12/2026
+Name=Dr.Kôrê zoneId=5 mapName=Thành phố phía nam: 22h38 27/12/2026
+Name=Android 15 zoneId=1 mapName=Sân sau siêu thị: 22h38 27/12/2026
+Name=Android 14 zoneId=1 mapName=Sân sau siêu thị: 22h38 27/12/2026
+Name=Pic zoneId=14 mapName=Thành phố phía bắc: 22h38 27/12/2026
+Name=Poc zoneId=14 mapName=Thành phố phía bắc: 22h38 27/12/2026
+Name=King Kong zoneId=14 mapName=Thành phố phía bắc: 22h38 27/12/2026
+Name=Xên bọ hung zoneId=1 mapName=Thị trấn Ginder: 22h38 27/12/2026
+Name=Xên hoàn thiện zoneId=2 mapName=Võ đài Xên bọ hung: 22h38 27/12/2026
+Name=Black Goku zoneId=19 mapName=Thành phố phía nam: 22h38 27/12/2026
+Name=Cooler zoneId=2 mapName=Hang băng: 22h39 27/12/2026
+Name=Bojack zoneId=2 mapName=Rừng Bamboo: 22h39 27/12/2026
+Name=Bido zoneId=2 mapName=Rừng Bamboo: 22h39 27/12/2026
+Name=Zangya zoneId=2 mapName=Rừng Bamboo: 22h39 27/12/2026
+Name=Kogu zoneId=2 mapName=Rừng Bamboo: 22h39 27/12/2026
+Name=Bujin zoneId=2 mapName=Rừng Bamboo: 22h39 27/12/2026
+Name=Tiểu đội trưởng zoneId=1 mapName=Vực maima: 22h39 27/12/2026
+Name=Số 1 zoneId=1 mapName=Vực maima: 22h39 27/12/2026
+Name=Số 2 zoneId=1 mapName=Vực maima: 22h39 27/12/2026
+Name=Số 3 zoneId=1 mapName=Vực maima: 22h39 27/12/2026
+Name=Số 4 zoneId=1 mapName=Vực maima: 22h39 27/12/2026
+Name=Chilld zoneId=5 mapName=Làng Plant nguyên thủy: 22h39 27/12/2026
+Name=Whis zoneId=1 mapName=Hành tinh Bill 2: 22h52 27/12/2026
+Name=Beerus zoneId=1 mapName=Hành tinh Bill 2: 22h52 27/12/2026
+Name=Tiểu đội trưởng zoneId=0 mapName=Hang khỉ đen: 22h52 27/12/2026
+Name=Số 1 zoneId=0 mapName=Hang khỉ đen: 22h52 27/12/2026
+Name=Số 2 zoneId=0 mapName=Hang khỉ đen: 22h52 27/12/2026
+Name=Số 3 zoneId=0 mapName=Hang khỉ đen: 22h52 27/12/2026
+Name=Số 4 zoneId=0 mapName=Hang khỉ đen: 22h52 27/12/2026
+Name=Fide Đại Ca 1 zoneId=1 mapName=Núi khỉ vàng: 22h52 27/12/2026
+Name=Android 19 zoneId=7 mapName=Cao nguyên: 22h52 27/12/2026
+Name=Dr.Kôrê zoneId=7 mapName=Cao nguyên: 22h53 27/12/2026
+Name=Android 15 zoneId=2 mapName=Sân sau siêu thị: 22h53 27/12/2026
+Name=Android 14 zoneId=2 mapName=Sân sau siêu thị: 22h53 27/12/2026
+Name=Pic zoneId=8 mapName=Ngọn núi phía bắc: 22h53 27/12/2026
+Name=Poc zoneId=8 mapName=Ngọn núi phía bắc: 22h53 27/12/2026
+Name=King Kong zoneId=8 mapName=Ngọn núi phía bắc: 22h53 27/12/2026
+Name=Xên bọ hung zoneId=16 mapName=Thị trấn Ginder: 22h53 27/12/2026
+Name=Whis zoneId=1 mapName=Hành tinh Bill 2: 23h07 27/12/2026
+Name=Beerus zoneId=1 mapName=Hành tinh Bill 2: 23h07 27/12/2026
+Name=Tiểu đội trưởng zoneId=1 mapName=Hang khỉ đen: 23h07 27/12/2026
+Name=Số 1 zoneId=1 mapName=Hang khỉ đen: 23h07 27/12/2026
+Name=Số 2 zoneId=1 mapName=Hang khỉ đen: 23h07 27/12/2026
+Name=Số 3 zoneId=1 mapName=Hang khỉ đen: 23h07 27/12/2026
+Name=Số 4 zoneId=1 mapName=Hang khỉ đen: 23h07 27/12/2026
+Name=Fide Đại Ca 1 zoneId=1 mapName=Núi khỉ vàng: 23h07 27/12/2026
+Name=Android 19 zoneId=7 mapName=Thành phố phía nam: 23h07 27/12/2026
+Name=Dr.Kôrê zoneId=7 mapName=Thành phố phía nam: 23h08 27/12/2026
+Name=Android 15 zoneId=0 mapName=Sân sau siêu thị: 23h08 27/12/2026
+Name=Android 14 zoneId=0 mapName=Sân sau siêu thị: 23h08 27/12/2026
+Name=Pic zoneId=15 mapName=Thành phố phía bắc: 23h08 27/12/2026
+Name=Poc zoneId=15 mapName=Thành phố phía bắc: 23h08 27/12/2026
+Name=King Kong zoneId=15 mapName=Thành phố phía bắc: 23h08 27/12/2026
+Name=Xên bọ hung zoneId=1 mapName=Thị trấn Ginder: 23h08 27/12/2026
+Name=Xên hoàn thiện zoneId=1 mapName=Võ đài Xên bọ hung: 23h08 27/12/2026
+Name=Black Goku zoneId=15 mapName=Thành phố phía nam: 23h08 27/12/2026
+Name=Cooler zoneId=0 mapName=Hang băng: 23h09 27/12/2026
+Name=Bojack zoneId=2 mapName=Rừng xương: 23h09 27/12/2026
+Name=Bido zoneId=2 mapName=Rừng xương: 23h09 27/12/2026
+Name=Zangya zoneId=2 mapName=Rừng xương: 23h09 27/12/2026
+Name=Kogu zoneId=2 mapName=Rừng xương: 23h09 27/12/2026
+Name=Bujin zoneId=2 mapName=Rừng xương: 23h09 27/12/2026
+Name=Tiểu đội trưởng zoneId=0 mapName=Thung lũng Maima: 23h09 27/12/2026
+Name=Số 1 zoneId=0 mapName=Thung lũng Maima: 23h09 27/12/2026
+Name=Số 2 zoneId=0 mapName=Thung lũng Maima: 23h09 27/12/2026
+Name=Số 3 zoneId=0 mapName=Thung lũng Maima: 23h09 27/12/2026
+Name=Số 4 zoneId=0 mapName=Thung lũng Maima: 23h09 27/12/2026
+Name=Chilld zoneId=10 mapName=Làng Plant nguyên thủy: 23h09 27/12/2026
+Name=Whis zoneId=2 mapName=Hành tinh Bill 2: 23h22 27/12/2026
+Name=Beerus zoneId=2 mapName=Hành tinh Bill 2: 23h22 27/12/2026
+Name=Tiểu đội trưởng zoneId=2 mapName=Núi khỉ đen: 23h22 27/12/2026
+Name=Số 1 zoneId=2 mapName=Núi khỉ đen: 23h22 27/12/2026
+Name=Số 2 zoneId=2 mapName=Núi khỉ đen: 23h22 27/12/2026
+Name=Số 3 zoneId=2 mapName=Núi khỉ đen: 23h22 27/12/2026
+Name=Số 4 zoneId=2 mapName=Núi khỉ đen: 23h22 27/12/2026
+Name=Fide Đại Ca 1 zoneId=0 mapName=Núi khỉ vàng: 23h22 27/12/2026
+Name=Android 19 zoneId=2 mapName=Cao nguyên: 23h22 27/12/2026
+Name=Dr.Kôrê zoneId=2 mapName=Cao nguyên: 23h23 27/12/2026
+Name=Android 15 zoneId=1 mapName=Sân sau siêu thị: 23h23 27/12/2026
+Name=Android 14 zoneId=1 mapName=Sân sau siêu thị: 23h23 27/12/2026
+Name=Pic zoneId=17 mapName=Ngọn núi phía bắc: 23h23 27/12/2026
+Name=Poc zoneId=17 mapName=Ngọn núi phía bắc: 23h23 27/12/2026
+Name=King Kong zoneId=17 mapName=Ngọn núi phía bắc: 23h23 27/12/2026
+Name=Xên bọ hung zoneId=12 mapName=Thị trấn Ginder: 23h23 27/12/2026
+Name=Whis zoneId=0 mapName=Hành tinh Bill 2: 23h37 27/12/2026
+Name=Beerus zoneId=0 mapName=Hành tinh Bill 2: 23h37 27/12/2026
+Name=Tiểu đội trưởng zoneId=0 mapName=Núi khỉ đỏ: 23h37 27/12/2026
+Name=Số 1 zoneId=0 mapName=Núi khỉ đỏ: 23h37 27/12/2026
+Name=Số 2 zoneId=0 mapName=Núi khỉ đỏ: 23h37 27/12/2026
+Name=Số 3 zoneId=0 mapName=Núi khỉ đỏ: 23h37 27/12/2026
+Name=Số 4 zoneId=0 mapName=Núi khỉ đỏ: 23h37 27/12/2026
+Name=Fide Đại Ca 1 zoneId=0 mapName=Núi khỉ vàng: 23h37 27/12/2026
+Name=Android 19 zoneId=17 mapName=Thành phố phía nam: 23h37 27/12/2026
+Name=Dr.Kôrê zoneId=17 mapName=Thành phố phía nam: 23h38 27/12/2026
+Name=Android 15 zoneId=1 mapName=Sân sau siêu thị: 23h38 27/12/2026
+Name=Android 14 zoneId=1 mapName=Sân sau siêu thị: 23h38 27/12/2026
+Name=Pic zoneId=7 mapName=Ngọn núi phía bắc: 23h38 27/12/2026
+Name=Poc zoneId=7 mapName=Ngọn núi phía bắc: 23h38 27/12/2026
+Name=King Kong zoneId=7 mapName=Ngọn núi phía bắc: 23h38 27/12/2026
+Name=Xên bọ hung zoneId=12 mapName=Thị trấn Ginder: 23h38 27/12/2026
+Name=Xên hoàn thiện zoneId=0 mapName=Võ đài Xên bọ hung: 23h38 27/12/2026
+Name=Black Goku zoneId=6 mapName=Thành phố phía nam: 23h38 27/12/2026
+Name=Cooler zoneId=1 mapName=Hang băng: 23h39 27/12/2026
+Name=Bojack zoneId=2 mapName=Nam Kamê: 23h39 27/12/2026
+Name=Bido zoneId=2 mapName=Nam Kamê: 23h39 27/12/2026
+Name=Zangya zoneId=2 mapName=Nam Kamê: 23h39 27/12/2026
+Name=Kogu zoneId=2 mapName=Nam Kamê: 23h39 27/12/2026
+Name=Bujin zoneId=2 mapName=Nam Kamê: 23h39 27/12/2026
+Name=Tiểu đội trưởng zoneId=1 mapName=Vực maima: 23h39 27/12/2026
+Name=Số 1 zoneId=1 mapName=Vực maima: 23h39 27/12/2026
+Name=Số 2 zoneId=1 mapName=Vực maima: 23h39 27/12/2026
+Name=Số 3 zoneId=1 mapName=Vực maima: 23h39 27/12/2026
+Name=Số 4 zoneId=1 mapName=Vực maima: 23h39 27/12/2026
+Name=Chilld zoneId=3 mapName=Làng Plant nguyên thủy: 23h39 27/12/2026
+Name=Whis zoneId=0 mapName=Hành tinh Bill 2: 23h52 27/12/2026
+Name=Beerus zoneId=0 mapName=Hành tinh Bill 2: 23h52 27/12/2026
+Name=Tiểu đội trưởng zoneId=1 mapName=Núi khỉ đen: 23h52 27/12/2026
+Name=Số 1 zoneId=1 mapName=Núi khỉ đen: 23h52 27/12/2026
+Name=Số 2 zoneId=1 mapName=Núi khỉ đen: 23h52 27/12/2026
+Name=Số 3 zoneId=1 mapName=Núi khỉ đen: 23h52 27/12/2026
+Name=Số 4 zoneId=1 mapName=Núi khỉ đen: 23h52 27/12/2026
+Name=Fide Đại Ca 1 zoneId=2 mapName=Núi khỉ vàng: 23h52 27/12/2026
+Name=Android 19 zoneId=14 mapName=Cao nguyên: 23h52 27/12/2026
+Name=Dr.Kôrê zoneId=14 mapName=Cao nguyên: 23h53 27/12/2026
+Name=Android 15 zoneId=0 mapName=Sân sau siêu thị: 23h53 27/12/2026
+Name=Android 14 zoneId=0 mapName=Sân sau siêu thị: 23h53 27/12/2026
+Name=Pic zoneId=5 mapName=Ngọn núi phía bắc: 23h53 27/12/2026
+Name=Poc zoneId=5 mapName=Ngọn núi phía bắc: 23h53 27/12/2026
+Name=King Kong zoneId=5 mapName=Ngọn núi phía bắc: 23h53 27/12/2026
+Name=Xên bọ hung zoneId=14 mapName=Thị trấn Ginder: 23h53 27/12/2026
+Name=Whis zoneId=1 mapName=Hành tinh Bill 2: 00h07 28/12/2026
+Name=Beerus zoneId=1 mapName=Hành tinh Bill 2: 00h07 28/12/2026
+Name=Tiểu đội trưởng zoneId=1 mapName=Hang khỉ đen: 00h07 28/12/2026
+Name=Số 1 zoneId=1 mapName=Hang khỉ đen: 00h07 28/12/2026
+Name=Số 2 zoneId=1 mapName=Hang khỉ đen: 00h07 28/12/2026
+Name=Số 3 zoneId=1 mapName=Hang khỉ đen: 00h07 28/12/2026
+Name=Số 4 zoneId=1 mapName=Hang khỉ đen: 00h07 28/12/2026
+Name=Fide Đại Ca 1 zoneId=1 mapName=Núi khỉ vàng: 00h07 28/12/2026
+Name=Android 19 zoneId=4 mapName=Thành phố phía nam: 00h07 28/12/2026
+Name=Dr.Kôrê zoneId=4 mapName=Thành phố phía nam: 00h08 28/12/2026
+Name=Android 15 zoneId=0 mapName=Sân sau siêu thị: 00h08 28/12/2026
+Name=Android 14 zoneId=0 mapName=Sân sau siêu thị: 00h08 28/12/2026
+Name=Pic zoneId=12 mapName=Ngọn núi phía bắc: 00h08 28/12/2026
+Name=Poc zoneId=12 mapName=Ngọn núi phía bắc: 00h08 28/12/2026
+Name=King Kong zoneId=12 mapName=Ngọn núi phía bắc: 00h08 28/12/2026
+Name=Xên bọ hung zoneId=19 mapName=Thị trấn Ginder: 00h08 28/12/2026
+Name=Xên hoàn thiện zoneId=0 mapName=Võ đài Xên bọ hung: 00h08 28/12/2026
+Name=Black Goku zoneId=5 mapName=Thành phố phía nam: 00h08 28/12/2026
+Name=Cooler zoneId=2 mapName=Hang băng: 00h09 28/12/2026
+Name=Bojack zoneId=2 mapName=Đông Karin: 00h09 28/12/2026
+Name=Bido zoneId=2 mapName=Đông Karin: 00h09 28/12/2026
+Name=Zangya zoneId=2 mapName=Đông Karin: 00h09 28/12/2026
+Name=Kogu zoneId=2 mapName=Đông Karin: 00h09 28/12/2026
+Name=Bujin zoneId=2 mapName=Đông Karin: 00h09 28/12/2026
+Name=Tiểu đội trưởng zoneId=1 mapName=Núi hoa tím: 00h09 28/12/2026
+Name=Số 1 zoneId=1 mapName=Núi hoa tím: 00h09 28/12/2026
+Name=Số 2 zoneId=1 mapName=Núi hoa tím: 00h09 28/12/2026
+Name=Số 3 zoneId=1 mapName=Núi hoa tím: 00h09 28/12/2026
+Name=Số 4 zoneId=1 mapName=Núi hoa tím: 00h09 28/12/2026
+Name=Chilld zoneId=11 mapName=Làng Plant nguyên thủy: 00h09 28/12/2026

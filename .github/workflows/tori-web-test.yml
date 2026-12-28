@@ -1,0 +1,45 @@
+name: TORI browser and gateway checks
+on:
+  push:
+    branches: [tori-foundation]
+    paths:
+      - 'web-client/**'
+      - 'server.js'
+      - 'package.json'
+      - 'test/**'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - '.github/workflows/tori-web-test.yml'
+  pull_request:
+    branches: [tori-foundation]
+    paths:
+      - 'web-client/**'
+      - 'server.js'
+      - 'package.json'
+      - 'test/**'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - '.github/workflows/tori-web-test.yml'
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install gateway dependencies
+        run: npm install --no-audit --no-fund
+      - name: Check gateway JavaScript syntax
+        run: node --check server.js
+      - name: Test gateway health, authentication and binary relay
+        run: npm test
+      - name: Test browser protocol and server-data parsers
+        working-directory: web-client
+        run: npm test
+      - name: Check inline browser module syntax
+        working-directory: web-client
+        run: node check-inline-script.mjs
+      - name: Build gateway container image
+        run: docker build --tag tori-nro-gateway:test .

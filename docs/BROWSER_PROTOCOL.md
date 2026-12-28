@@ -53,3 +53,28 @@ The new `web-client/bootstrap.js` module implements only the two verified payloa
 `web-client/server-data.js` now implements a bounds-checked Java `DataInputStream` reader and parses the full payload emitted by `Service.updateMap()` (command `-28`, subcommand `6` included): map-name list, NPC templates and their nested menu strings, and mob templates. Java modified UTF-8 is decoded explicitly, including NUL and UTF-16 surrogate pairs. Truncated packets, malformed strings, unreasonable counts, and unexpected trailing bytes are rejected rather than silently producing partial game data.
 
 This packet contains only catalog/template metadata. It does **not** contain map tile geometry, collision images, NPC positions, or the live zone state; those are separate protocol/resource paths and remain to be implemented.
+
+
+## Browser map packets decoded
+
+The browser-side `server-data.js` parser now includes:
+
+- `parseMapCatalog(payload)` for command `-28`, subcommand `6` (map names and NPC/mob templates).
+- `parseMapScene(payload)` for command `10` (tile grid, player coordinates, waypoints, mobs, NPCs, items, background items/effects, background type, teleport type, and double-map flag).
+- `parseTileSet(payload)` for command `-82` (tile collision/type lookup groups).
+
+These parsers are covered by Node tests in `server-data.test.js`. They do not provide the image atlas decoding, sprite drawing, account login UI, or live multiplayer session by themselves. A real database-backed Java server and installed original resources are still required for an end-to-end playable game.
+
+
+## Implementation update — 2026-12-27
+
+The browser diagnostic has advanced beyond the initial transport-only stage described above. The current page includes:
+
+- Client metadata setup and the verified account-login payload builder.
+- Character-selection request and display of the stable leading fields from the authenticated character packet.
+- New-character form and validation for the verified name/gender/hair payload format.
+- Map catalog, map-template, map-info, tile metadata, and original background-layer packet handling.
+- Touch D-pad, keyboard, and tap-to-move controls. Movement is gated on an accepted login session and an open WebSocket.
+- Session cleanup on disconnect and guards against stale or closed sockets.
+
+These are implemented browser-side paths and parser/test coverage, not proof of a successful live login. The configured gateway field remains a placeholder until a real gateway is deployed. A working database-backed Java server, matching client type/version, and reachable WSS gateway are still required. The map renderer remains diagnostic: it draws verified background placements and entity markers, not the complete original tile atlas, character sprites, or animations.

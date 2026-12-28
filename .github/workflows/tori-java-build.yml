@@ -1,0 +1,61 @@
+name: TORI Java server build
+on:
+  push:
+    branches: [tori-foundation]
+    paths:
+      - 'java-server/**'
+      - '.dockerignore'
+      - 'docker-compose.yml'
+      - 'deploy/**'
+      - '.env.example'
+      - '.github/workflows/tori-java-build.yml'
+  pull_request:
+    branches: [tori-foundation]
+    paths:
+      - 'java-server/**'
+      - '.dockerignore'
+      - 'docker-compose.yml'
+      - '.github/workflows/tori-java-build.yml'
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+          cache: maven
+      - name: Validate deployment configuration and MySQL initializer
+        env:
+          MYSQL_ROOT_PASSWORD: RootPass123456
+          DB_USER: tori_app
+          DB_PASSWORD: AppPass123456
+          GATEWAY_TOKEN: ci-test-token
+        run: |
+          set -eu
+          sh -n deploy/mysql/init/01-create-schemas.sh
+          sh -n deploy/mysql/init/02-import-original-dumps.sh
+          if DB_USER='invalid-user' DB_PASSWORD=AppPass123 MYSQL_ROOT_PASSWORD=RootPass123 sh deploy/mysql/init/01-create-schemas.sh; then
+            echo "Unsafe DB_USER unexpectedly passed validation" >&2
+            exit 1
+          fi
+          # Compose requires an env_file for the game service. Create a disposable
+          # CI-only file so validation does not depend on a developer's local .env.
+          trap 'rm -f .env' EXIT
+          printf 'MYSQL_ROOT_PASSWORD=%s\nDB_USER=%s\nDB_PASSWORD=%s\nGATEWAY_TOKEN=%s\n' "$MYSQL_ROOT_PASSWORD" "$DB_USER" "$DB_PASSWORD" "$GATEWAY_TOKEN" > .env
+          docker compose config --quiet
+      - name: Compile and package original server
+        working-directory: java-server
+        run: mvn -B -DskipTests package
+      - name: Upload runnable server JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: tori-original-server
+          path: java-server/target/tori-original-server-1.0.0-SNAPSHOT.jar
+          if-no-files-found: error
+      - name: Build Java server container
+        run: docker build --tag tori-java-server:test --file java-server/Dockerfile .
+      - name: Build WebSocket gateway container
+        run: docker build --tag tori-web-gateway:test --file deploy/gateway.Dockerfile .
