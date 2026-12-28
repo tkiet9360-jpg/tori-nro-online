@@ -1,70 +1,57 @@
-# Free online test deployment (Render + TiDB)
+# TORI free test deployment — Enzonic MySQL + Render
 
-This is a temporary personal test deployment, not production hosting.
+This is a temporary personal test setup only. It is not production hosting.
 
-## What is already prepared
+## Prepared configuration
 
-- `render.yaml` deploys one Docker web service from branch `tori-foundation` in Singapore on Render's Free plan.
-- `Dockerfile.render` builds the original Java 8 server and Node WebSocket gateway into one container.
-- `deploy/render-entrypoint.sh` starts Java first, waits for TCP port 14445, then starts the WebSocket gateway.
-- The service exposes HTTP health at `/health`, readiness at `/ready`, and WebSocket at `/game`.
-- The original resources are copied into the image from `java-server/res/`.
+- Render Blueprint deploys from the separate `tori-foundation` branch.
+- The container starts the original Java 8 server and the Node WebSocket gateway.
+- Java listens on TCP port `14445`; the gateway exposes HTTP/WebSocket on Render's `PORT`.
+- Render environment defaults are aligned to the Enzonic MySQL service: port `3306`, schema `main`, TLS enabled.
+- The Java connection code uses `DB_SCHEMA=main` to direct all eight original data groups into the single schema granted by Enzonic.
 
-## Important free-tier limits
+## Required database state — not yet completed
 
-- Render Free web services have 512 MB RAM, 0.1 CPU, and 750 free instance-hours per workspace per month.
-- Render spins the service down after 15 minutes without inbound traffic; waking can take about one minute.
-- Render's filesystem is ephemeral. Do not store player data on the service filesystem.
-- TiDB Cloud Starter provides a free MySQL-compatible quota for eligible instances (5 GiB row storage, 5 GiB columnar storage, 50 million RUs/month for the first five instances in an organization). When the quota is exhausted, connections/operations may be throttled or denied.
-- This setup is for one-person testing only. No uptime, data durability, or production performance is promised.
+The Enzonic service must be active and writable. Before deploying the game:
 
-## Step 1 — Create the free database
+1. Confirm the `main` schema is empty or back it up. Do not overwrite existing tables or player data.
+2. Import the eight private original SQL dumps into `main`: `ae_data.sql`, `ae_effect.sql`, `ae_game.sql`, `ae_game2.sql`, `ae_lucky.sql`, `ae_option.sql`, `ae_player.sql`, and `ae_rank.sql`.
+3. Check the import log for errors and verify the expected tables exist. The dumps are MySQL 5.7 exports; compatibility with Enzonic's MySQL 8.4 service is not yet proven.
+4. Keep the SQL dumps and credentials private. Never commit them to GitHub or paste passwords into chat.
 
-1. Create a TiDB Cloud account and create a **TiDB Cloud Starter, MySQL-compatible** instance.
-2. Choose Singapore if offered, to keep it near the Render Singapore service.
-3. In the connection details, obtain the hostname, username, and password. Use the MySQL-compatible connection settings and TLS.
-4. Create the eight databases/schemas named exactly:
-   - `ae_data`
-   - `ae_game`
-   - `ae_player`
-   - `ae_rank`
-   - `ae_lucky`
-   - `ae_option`
-   - `ae_effect`
-   - `ae_game2`
-5. Import the matching original SQL dump into each schema. The dumps are private and are intentionally not in this repository. Do not import into an empty schema and assume it is playable.
-6. Keep the database password private. Do not paste it into chat or commit it to GitHub.
+The eight dumps have 54 distinct table definitions in total, so their table names do not collide in one schema. This is not proof that every SQL statement imports cleanly or that every Java query is column-compatible.
 
-## Step 2 — Deploy the Render Blueprint
+## Render setup — requires the account owner
 
-1. Sign in to Render and choose **New → Blueprint**.
-2. Connect GitHub and select `tkiet9360-jpg/tori-nro-online`.
-3. Select branch `tori-foundation` (do not select `main`).
-4. Render should detect the root `render.yaml`. Review the service `tori-nro-test` and keep its plan set to `free`.
-5. When prompted for the unsynced environment variables, enter:
-   - `DB_HOST`: TiDB hostname only (no `https://`, no port).
-   - `DB_USER`: TiDB MySQL username exactly as shown.
-   - `DB_PASSWORD`: TiDB password.
-6. Keep `DB_PORT=4000` and `DB_SSL=true` as defined in `render.yaml`.
-7. Start the deployment and watch the build/deploy logs. Never share screenshots containing the database password.
+1. In Render, create a Blueprint from `tkiet9360-jpg/tori-nro-online`.
+2. Select branch `tori-foundation`, not `main`.
+3. Review the service `tori-nro-test` and keep the Free plan.
+4. Set these private environment values when prompted:
+   - `DB_HOST`: Enzonic hostname only, without protocol or port.
+   - `DB_USER`: Enzonic MySQL username.
+   - `DB_PASSWORD`: Enzonic MySQL password.
+5. The Blueprint sets `DB_PORT=3306`, `DB_SCHEMA=main`, and `DB_SSL=true`.
+6. Deploy and inspect logs. Never share screenshots that expose the database password.
 
-## Step 3 — Verify
+I cannot create the Render service or enter the owner's private credentials without the account owner's authenticated action.
 
-After Render reports the deployment is live, open:
+## Verification
 
-- `https://YOUR-SERVICE.onrender.com/health` — gateway process is running.
-- `https://YOUR-SERVICE.onrender.com/ready` — gateway can reach the Java TCP server.
-- WebSocket endpoint: `wss://YOUR-SERVICE.onrender.com/game`.
+After Render deploys, check:
 
-A successful `/ready` check proves only that the Java TCP port is reachable. It does not prove account login, character selection, or gameplay. The browser client is still under development and is not yet a complete playable game.
+- `/health`: gateway process responds.
+- `/ready`: gateway can open a TCP connection to the Java server on port `14445`.
+- `wss://YOUR-SERVICE.onrender.com/game`: binary WebSocket relay.
 
-## Troubleshooting
+A successful `/ready` check does not prove database correctness, account login, character selection, or gameplay.
 
-- If the deploy fails before the gateway starts, inspect the Java startup logs first.
-- If Java reports database connection errors, re-check TiDB hostname, username, password, TLS, and schema import.
-- If Java reports missing tables/columns, inspect the imported original SQL dumps; do not create guessed replacement tables.
-- If Render reports out-of-memory or repeatedly restarts, the Free 512 MB instance is too small for this combined Java + Node process. Do not upgrade or add billing without the owner's explicit decision.
+## Free-tier limitations
+
+- Render Free services may sleep after inactivity and take time to wake.
+- The filesystem is ephemeral; player data must remain in MySQL.
+- The combined Java and Node process may exceed free memory limits. If it restarts or runs out of memory, stop; do not upgrade or enable billing without explicit approval.
+- This is for personal testing, not production uptime or player traffic.
 
 ## Project safety
 
-All work remains on `tori-foundation`. Do not change `main`, merge existing draft pull requests, or modify KIỆT WATCH or any other project. Never commit SQL dumps, ZIP archives, database credentials, or `.env`.
+All changes stay on `tori-foundation`. Do not modify `main`, merge pull requests, or touch KIỆT WATCH or other projects. Never commit SQL dumps, ZIP archives, database credentials, or `.env`.
