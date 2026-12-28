@@ -37,6 +37,7 @@ test('health endpoint reports that the gateway process is alive', async (t) => {
   t.after(async () => gateway.close());
   const response = await request(port, '/health');
   assert.equal(response.status, 200);
+  assert.equal(response.headers['access-control-allow-origin'], '*');
   assert.deepEqual(JSON.parse(response.body), { ok: true, service: 'tori-nro-web-gateway' });
 });
 
@@ -49,6 +50,7 @@ test('ready endpoint reports an unreachable Java server', async (t) => {
   t.after(async () => gateway.close());
   const response = await request(port, '/ready');
   assert.equal(response.status, 503);
+  assert.equal(response.headers['access-control-allow-origin'], '*');
   assert.deepEqual(JSON.parse(response.body), {
     ok: false, gateway: true, gameServer: 'unreachable'
   });
